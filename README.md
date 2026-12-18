@@ -4,7 +4,16 @@ Applicazione Windows locale per generare e stampare schedine e gestire la pagina
 
 > **Preview:** questa versione non è pronta per la gestione operativa del bar. Da una foto viene letto solo il numero della schedina; i 14 esiti e il risultato esatto del bonus devono essere inseriti o verificati manualmente. Il flusso è stato simulato su PC, ma non è stato provato con la fotocamera di un telefono reale né con schedine reali. Usare solo con dati di prova finché queste verifiche non saranno completate.
 
-## Avvio
+## Installazione su Windows
+
+1. Scarica `TotoBar-Setup-1.0.0-preview.1.zip` dalla sezione Releases ed estrai tutti i file in una cartella.
+2. Fai doppio clic su `Installa-TotoBar.bat` e conferma l'eventuale avviso di Windows. Non serve avviare come amministratore.
+3. Avvia `Toto Bar` dal menu Start. Al primo avvio, consenti l'accesso alla rete privata se Windows Firewall lo chiede.
+4. Tieni aperta la finestra dell'applicazione. PC e telefono devono essere collegati alla stessa rete Wi-Fi.
+
+L'installazione copia l'app in `%LOCALAPPDATA%\Programs\TotoBar` e crea un collegamento nel menu Start. Non installa componenti di sistema. Per rimuoverla, elimina la cartella dell'app e il collegamento dal menu Start; prima salva eventuali file `schedina-state.json` e `tickets-state.json` presenti nella cartella.
+
+## Avvio manuale
 
 Tieni nella stessa cartella `TotoBar.exe`, `index.html`, `partecipanti.html` e `qrcodegen.js`, poi avvia `TotoBar.exe`. Il programma avvia un piccolo server sulla porta TCP 8765 e apre la pagina all'indirizzo LAN del PC. Lascia aperta la finestra del programma durante l'uso. Telefono e PC devono essere sulla stessa rete Wi-Fi. Se Windows chiede di consentire l'app sulla rete privata, autorizzala.
 
