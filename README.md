@@ -1,17 +1,40 @@
-﻿# Toto Bar
+# Toto Bar
 
-Applicazione locale per preparare le schedine e gestire partecipanti e classifica.
+Applicazione Windows locale per generare e stampare schedine e gestire la pagina partecipanti.
+
+> **Preview:** questa versione non è pronta per la gestione operativa del bar. Da una foto viene letto solo il numero della schedina; i 14 esiti e il risultato esatto del bonus devono essere inseriti o verificati manualmente. Il flusso è stato simulato su PC, ma non è stato provato con la fotocamera di un telefono reale né con schedine reali. Usare solo con dati di prova finché queste verifiche non saranno completate.
 
 ## Avvio
 
-Tieni `TotoBar.exe`, `index.html` e `partecipanti.html` nella stessa cartella e avvia l'eseguibile. All'avvio il programma cerca online le ultime versioni delle due pagine da questo repository e le aggiorna nella cartella dell'app. Se non c'è connessione, usa i file già presenti.
+Tieni nella stessa cartella `TotoBar.exe`, `index.html`, `partecipanti.html` e `qrcodegen.js`, poi avvia `TotoBar.exe`. Il programma avvia un piccolo server sulla porta TCP 8765 e apre la pagina all'indirizzo LAN del PC. Lascia aperta la finestra del programma durante l'uso. Telefono e PC devono essere sulla stessa rete Wi-Fi. Se Windows chiede di consentire l'app sulla rete privata, autorizzala.
 
-Per pubblicare un aggiornamento dell'app, modifica i file `index.html` e/o `partecipanti.html` e invia un commit sul branch `main`. Le installazioni che usano il launcher con aggiornamento integrato scaricheranno le nuove pagine al successivo avvio.
+Il server non richiede una prenotazione URL o privilegi amministrativi. Se la porta 8765 è già occupata, l'app mostra un errore invece di aprire una pagina non funzionante.
 
-### Prima installazione esistente
+## Stato delle schedine
 
-Le copie del launcher distribuite prima dell'introduzione dell'aggiornamento automatico non contengono il codice che controlla GitHub. Per attivarlo una volta, sostituisci il vecchio `TotoBar.exe` con quello di questa repository. Dopo questo passaggio, le pagine si aggiornano a ogni avvio.
+La selezione delle 14 partite viene salvata in `schedina-state.json` nella cartella dell'app e riutilizzata dalla pagina partecipanti. Il QR viene generato localmente con `qrcodegen.js`. Le schedine confermate, compresi i 14 esiti e la partita bonus con il risultato esatto, vengono salvate in `tickets-state.json` dal server locale e ricaricate su PC e telefono. Un numero non presente nella lista viene creato come partecipante provvisorio: la barista può assegnargli un nome nella revisione.
 
-## Sviluppo
+L'app contiene ancora partecipanti e punteggi dimostrativi. Prima dell'uso operativo bisogna sostituirli con i dati reali del bar e stabilire come archiviare le giornate.
 
-`AvviaTotoBar.cs` è il sorgente del launcher Windows. L'eseguibile incluso è compilato per .NET Framework e le pagine sono HTML autonomo.
+## Riconoscimento da foto
+
+Nel browser, Tesseract ha letto correttamente i numeri 007, 012 e 003 su tre immagini sintetiche. Tesseract.js viene caricato da jsDelivr, quindi serve Internet per la lettura del numero. Non interpreta i segni a penna: i 14 esiti, la partita bonus e il punteggio preciso vanno controllati e inseriti nella revisione. Il pulsante di invio/conferma resta disabilitato finché i dati obbligatori sono incompleti. Il PC mostra la schedina ricevuta e aggiorna i dati solo dopo l'ok della barista.
+
+Le immagini campione e il rapporto sono in `test-campioni/`. Il passaggio QR, browser PC, browser telefono, revisione, conferma e ricaricamento è stato simulato con due profili Chrome sulla stessa rete locale. La fotocamera del telefono e foto reali non sono ancora state provate.
+
+## Prove ripetibili
+
+Il test server prova HTTP, salvataggio/lettura delle 14 partite e passaggio WebSocket nei due sensi:
+
+```powershell
+$csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+& $csc /nologo /target:exe /main:TotoBarIntegrationProbe /out:TotoBar.IntegrationProbe.exe /reference:System.dll /reference:System.Core.dll /reference:System.Windows.Forms.dll AvviaTotoBar.cs TotoBar.IntegrationProbe.cs
+.\TotoBar.IntegrationProbe.exe
+```
+
+Il generatore dei campioni richiede `System.Drawing` di .NET Framework:
+
+```powershell
+& $csc /nologo /target:exe /out:TotoBar.GenerateSamples.exe /reference:System.dll /reference:System.Drawing.dll TotoBar.GenerateSamples.cs
+.\TotoBar.GenerateSamples.exe
+```

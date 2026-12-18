@@ -1,0 +1,13 @@
+﻿Prova sintetica locale - 18/12/2026
+
+Immagini: campione-ordinato-n007.png, campione-inclinato-n012.png, campione-bassa-luce-n003.png.
+Motore usato per la prova: Windows.Media.Ocr (lingua italiana installata), esecuzione locale; nessuna immagine inviata in rete.
+
+Numero stampato: 3/3 riconosciuto correttamente (007, 012, 003) con il pattern N. ###.
+Pronostici scritti a penna: 0/42 verificabili automaticamente con il parser dell'app.
+Bonus e risultato scritto a penna: non verificabili automaticamente.
+
+Verifica nel browser con Tesseract.js: 3/3 numeri letti (007, 012, 003). Anche il 012, non presente nella lista dimostrativa, apre una scheda provvisoria nominabile.
+Esperimento separato di densità dell'inchiostro sulle coordinate note di questi tre campioni: 42/42 scelte distinte. Questo prototipo usa le coordinate fisse dei campioni e non è collegato all'app: non convalida foto reali, prospettiva o formati di stampa diversi.
+
+Conclusione: il numero stampato si legge nei tre campioni; l'OCR non legge i segni a penna in modo affidabile. La pagina lascia quindi i pronostici vuoti e impedisce la conferma finché la barista non seleziona ogni riga e il bonus. I campioni sono sintetici e non sostituiscono una prova fotografica su telefono.

@@ -4,3 +4,12 @@
 *.webp
 *.log
 *.tmp
+*.exe
+.chrome-*/
+tickets-state.json
+tickets-state.json.*.tmp
+schedina-state.json
+schedina-state.json.*.tmp
+
+!test-campioni/*.png
+!test-campioni/*.txt
