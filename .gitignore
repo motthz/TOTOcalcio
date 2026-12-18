@@ -10,6 +10,8 @@ tickets-state.json
 tickets-state.json.*.tmp
 schedina-state.json
 schedina-state.json.*.tmp
+dist/release-id.txt
+dist/TotoBar-preview-package/
 
 !test-campioni/*.png
 !test-campioni/*.txt
