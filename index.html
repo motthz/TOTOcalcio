@@ -56,7 +56,7 @@
     <header class="mast">
       <a class="brand" href="index.html"><div class="mark" aria-hidden="true">⚽</div><div class="brandname">TOTO BAR<small>GESTIONE INTERNA</small></div></a>
       <div class="mast-right">
-        <nav class="nav" aria-label="Sezioni"><a href="index.html" aria-current="page">Schedina</a><a href="partecipanti.html">Classifica</a><a href="giocatori.html">Giocatori</a></nav>
+        <nav class="nav" aria-label="Sezioni"><a href="index.html" aria-current="page">Schedina</a><a href="partecipanti.html">Classifica</a><a href="giocatori.html">Giocatori</a><a href="impostazioni.html">Impostazioni</a></nav>
         <span class="save-state" id="saveState" data-kind="ok">Pronto</span>
       </div>
     </header>
@@ -71,7 +71,7 @@
     <div class="layout">
       <section class="panel" aria-labelledby="matchesTitle">
         <div class="panel-head">
-          <div><h2 id="matchesTitle">Le 14 partite</h2><p>Partite reali di sabato e domenica. Proposta automatica: prima Serie A e Serie B, squadre più note e due incontri esteri di nicchia.</p></div>
+          <div><h2 id="matchesTitle">Le 14 partite</h2><p>Solo partite reali giocate la domenica. Proposta automatica: prima Serie A e Serie B, squadre più note e due incontri esteri di nicchia.</p></div>
           <div class="panel-tools"><span class="pill" id="selectionCount">0 / 14</span><button class="btn btn-small" id="autoGenerate" type="button">Proponi 14 partite</button></div>
         </div>
         <div id="matchList"></div>
@@ -101,7 +101,7 @@
         <div class="print-head"><h2 id="printTitle">Copie e stampa</h2><p>Una schedina per ogni giocatore, solo con il suo numero e un codice QR che il telefono legge dalla foto. Le squadre sono stampate con la sigla di 3 lettere: tocca una sigla per cambiarla.</p></div>
         <div class="controls">
           <div class="field"><span class="label">Schedine da stampare</span><div class="copies" id="copyCount">0</div><a class="copies-link" href="giocatori.html">una per ogni giocatore · gestisci</a></div>
-          <div class="field"><label for="perPage">Schedine per foglio</label><select class="select" id="perPage"><option value="1">1 per foglio</option><option value="2" selected>2 per foglio</option><option value="4">4 per foglio</option><option value="8">8 per foglio (piccole)</option></select></div>
+          <div class="field"><label for="perPage">Schedine per foglio</label><select class="select" id="perPage"><option value="1">1 per foglio</option><option value="2" selected>2 per foglio</option><option value="4">4 per foglio</option><option value="8">8 per foglio</option></select></div>
         </div>
         <div class="preview-top"><span>ANTEPRIMA · A4</span><div class="preview-nav"><button class="icon-btn" id="prevPage" type="button" aria-label="Foglio precedente">‹</button><span id="pageLabel">Foglio 1 di 1</span><button class="icon-btn" id="nextPage" type="button" aria-label="Foglio successivo">›</button></div></div>
         <div class="preview-frame" id="previewFrame"></div>
@@ -144,7 +144,7 @@
         state.rounds.push(r);
       }
       state.rounds.sort((a, b) => a.date.localeCompare(b.date));
-      state.rounds.forEach((x, i) => { x.number = i + 1; });
+      state.rounds.forEach((x, i) => { x.number = TB.firstRoundNumber(state) + i; });
       state.currentRoundId = r.id;
       return r;
     }
@@ -158,7 +158,7 @@
 
     /* ---------- Partite reali ---------- */
     async function loadPool(fresh = false) {
-      const dates = [TB.addDays(round.date, -1), round.date];
+      const dates = [round.date]; // solo le partite giocate la domenica
       poolStatus = { loading: true, errors: [], offline: false, date: round.date };
       renderNotices(); renderPool();
       const jobs = [];
@@ -363,7 +363,7 @@
       if (value < TB.isoDate(new Date())) { TB.toast('Scegli una data da oggi in avanti.', 'error'); e.target.value = round.date; return; }
       if (round.fixtures.length && !(await TB.confirmModal({ title: 'Cambiare la data?', text: `Le partite scelte per il ${TB.shortDate(round.date)} verranno tolte e caricherò quelle del ${TB.shortDate(value)}.`, confirm: 'Cambia data' }))) { e.target.value = round.date; return; }
       round.date = value; round.id = uniqueId(value, round); round.fixtures = []; state.currentRoundId = round.id;
-      state.rounds.sort((a, b) => a.date.localeCompare(b.date)); state.rounds.forEach((x, i) => { x.number = i + 1; });
+      state.rounds.sort((a, b) => a.date.localeCompare(b.date)); state.rounds.forEach((x, i) => { x.number = TB.firstRoundNumber(state) + i; });
       persist(); renderAll(); loadPool();
     });
     $('#leagueFilter').addEventListener('change', renderPool);
