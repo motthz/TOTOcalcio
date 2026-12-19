@@ -1,49 +1,54 @@
 # Toto Bar
 
-Applicazione Windows locale per generare e stampare schedine e gestire la pagina partecipanti.
+Programma per Windows che gestisce il totocalcio del bar: sceglie le 14 partite reali della settimana, stampa una schedina per ogni giocatore, registra le schedine fotografandole con il telefono e calcola la classifica con i risultati reali.
 
-> **Preview:** questa versione non è pronta per la gestione operativa del bar. Da una foto viene letto solo il numero della schedina; i 14 esiti e il risultato esatto del bonus devono essere inseriti o verificati manualmente. Il flusso è stato simulato su PC, ma non è stato provato con la fotocamera di un telefono reale né con schedine reali. Usare solo con dati di prova finché queste verifiche non saranno completate.
+## Installazione
 
-## Installazione su Windows
+1. Scarica lo ZIP dell'ultima versione dalla sezione **Releases** di GitHub ed estrai **tutti** i file in una cartella.
+2. Fai doppio clic su `Installa-TotoBar.bat`. Non servono permessi da amministratore.
+3. Avvia **Toto Bar** dall'icona sul Desktop o dal menu Start. Al primo avvio, se Windows lo chiede, consenti l'accesso alla **rete privata**.
 
-1. Scarica `TotoBar-Setup-1.0.0-preview.1.zip` dalla sezione Releases ed estrai tutti i file in una cartella.
-2. Fai doppio clic su `Installa-TotoBar.bat` e conferma l'eventuale avviso di Windows. Non serve avviare come amministratore.
-3. Avvia `Toto Bar` dal menu Start. Al primo avvio, consenti l'accesso alla rete privata se Windows Firewall lo chiede.
-4. Tieni aperta la finestra dell'applicazione. PC e telefono devono essere collegati alla stessa rete Wi-Fi.
+Toto Bar resta acceso con un'icona vicino all'orologio di Windows: doppio clic per aprire la schedina, tasto destro per la classifica, l'indirizzo per il telefono, la cartella dei dati o per uscire. Chiudere la finestra del browser non spegne Toto Bar.
 
-L'installazione copia l'app in `%LOCALAPPDATA%\Programs\TotoBar` e crea un collegamento nel menu Start. Non installa componenti di sistema. Per rimuoverla, elimina la cartella dell'app e il collegamento dal menu Start; prima salva eventuali file `schedina-state.json` e `tickets-state.json` presenti nella cartella.
+Per aggiornare basta rifare l'installazione con il nuovo ZIP: i dati non vengono toccati.
 
-## Avvio manuale
+## Uso della settimana
 
-Tieni nella stessa cartella `TotoBar.exe`, `index.html`, `partecipanti.html` e `qrcodegen.js`, poi avvia `TotoBar.exe`. Il programma avvia un piccolo server sulla porta TCP 8765 e apre la pagina all'indirizzo LAN del PC. Lascia aperta la finestra del programma durante l'uso. Telefono e PC devono essere sulla stessa rete Wi-Fi. Se Windows chiede di consentire l'app sulla rete privata, autorizzala.
+1. **Giocatori**: inserisci i giocatori con il loro numero (unico) e gli eventuali punti già fatti.
+2. **Schedina**: Toto Bar scarica le partite reali di sabato e domenica e propone le 14 partite (prima Serie A e Serie B, poi le squadre più note e due partite estere di nicchia). Puoi togliere, aggiungere o inserire a mano una partita. Si stampa una schedina per ogni giocatore, con numero, nome e un codice QR.
+3. **Classifica**: premi “Collega il telefono” e inquadra il QR con il telefono (stessa rete Wi-Fi). Dal telefono fotografa la schedina: il numero si legge dal codice QR e i segni 1, X, 2 e la partita bonus vengono letti dalla foto (grazie ai quadratini neri agli angoli). Le partite non lette restano evidenziate da completare; il risultato del bonus si scrive a mano. Controlla sempre i segni prima di inviare. Al banco arriva la proposta con la foto: “Conferma e salva”. Le schedine si possono anche inserire a mano dal PC.
+4. I **risultati** arrivano da soli ogni 3 minuti mentre la classifica è aperta. “Risultati a mano” serve per correggerli o per le partite inserite a mano.
+5. Quando tutto è finito, **Chiudi giornata**: i pronostici diventano definitivi e si può preparare la schedina della settimana dopo.
 
-Il server non richiede una prenotazione URL o privilegi amministrativi. Se la porta 8765 è già occupata, l'app mostra un errore invece di aprire una pagina non funzionante.
+## Punteggi
 
-## Stato delle schedine
+- 1 punto per ogni segno indovinato: 1, X e 2 valgono uguale.
+- Bonus: se il risultato esatto della partita scelta è giusto, 1 punto per ogni gol segnato (lo 0-0 esatto vale 0).
+- Le partite rinviate non danno punti a nessuno.
+- Totale = punti iniziali del giocatore + punti di tutte le giornate.
 
-La selezione delle 14 partite viene salvata in `schedina-state.json` nella cartella dell'app e riutilizzata dalla pagina partecipanti. Il QR viene generato localmente con `qrcodegen.js`. Le schedine confermate, compresi i 14 esiti e la partita bonus con il risultato esatto, vengono salvate in `tickets-state.json` dal server locale e ricaricate su PC e telefono. Un numero non presente nella lista viene creato come partecipante provvisorio: la barista può assegnargli un nome nella revisione.
+## Da dove arrivano partite e risultati
 
-L'app contiene ancora partecipanti e punteggi dimostrativi. Prima dell'uso operativo bisogna sostituirli con i dati reali del bar e stabilire come archiviare le giornate.
+Dal servizio pubblico e gratuito di ESPN (nessun abbonamento né chiave). Campionati: Serie A, Serie B, Premier League, Championship, La Liga, Segunda División, Bundesliga, 2. Bundesliga, Ligue 1, Primeira Liga, Eredivisie e Süper Lig. Ogni dato scaricato viene salvato sul PC: se Internet manca, Toto Bar usa l'ultima copia. Il servizio non è ufficiale: se un giorno smettesse di rispondere, partite e risultati si possono sempre inserire a mano.
 
-## Riconoscimento da foto
+## Dati e sicurezza
 
-Nel browser, Tesseract ha letto correttamente i numeri 007, 012 e 003 su tre immagini sintetiche. Tesseract.js viene caricato da jsDelivr, quindi serve Internet per la lettura del numero. Non interpreta i segni a penna: i 14 esiti, la partita bonus e il punteggio preciso vanno controllati e inseriti nella revisione. Il pulsante di invio/conferma resta disabilitato finché i dati obbligatori sono incompleti. Il PC mostra la schedina ricevuta e aggiorna i dati solo dopo l'ok della barista.
+- Tutti i dati sono in `%LOCALAPPDATA%\TotoBar\dati\stato.json`, con una copia di sicurezza al giorno nella cartella `backup` (ultimi 60 giorni).
+- Solo il PC del bar può modificare i dati. Il telefono può solo inviare schedine, che la barista conferma al banco.
+- Il telefono si collega con un codice segreto contenuto nel QR: gli altri dispositivi della rete Wi-Fi (per esempio i clienti) non possono leggere né modificare nulla. Per cambiare il codice, chiudi Toto Bar ed elimina `codice-telefono.txt` dalla cartella dei dati.
+- Toto Bar usa la porta TCP 8765.
 
-Le immagini campione e il rapporto sono in `test-campioni/`. Il passaggio QR, browser PC, browser telefono, revisione, conferma e ricaricamento è stato simulato con due profili Chrome sulla stessa rete locale. La fotocamera del telefono e foto reali non sono ancora state provate.
+## Per chi sviluppa
 
-## Prove ripetibili
+La GitHub Action `Compila e prova Toto Bar` compila `TotoBar.exe` con il compilatore di .NET Framework presente in Windows, esegue le prove del server (`TotoBar.IntegrationProbe.cs`) e prepara lo ZIP. Avviandola a mano con “Pubblica” crea una pre-release con lo ZIP.
 
-Il test server prova HTTP, salvataggio/lettura delle 14 partite e passaggio WebSocket nei due sensi:
+Compilazione a mano su Windows:
 
 ```powershell
 $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $csc /nologo /target:exe /main:TotoBarIntegrationProbe /out:TotoBar.IntegrationProbe.exe /reference:System.dll /reference:System.Core.dll /reference:System.Windows.Forms.dll AvviaTotoBar.cs TotoBar.IntegrationProbe.cs
-.\TotoBar.IntegrationProbe.exe
+& $csc /target:winexe /win32icon:TotoBar.ico /out:TotoBar.exe /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll AvviaTotoBar.cs
 ```
 
-Il generatore dei campioni richiede `System.Drawing` di .NET Framework:
+`dev/server-prova.js` è una copia del server in Node.js, utile per provare le pagine senza Windows (usa i campioni di dati in `dev/campioni-espn`).
 
-```powershell
-& $csc /nologo /target:exe /out:TotoBar.GenerateSamples.exe /reference:System.dll /reference:System.Drawing.dll TotoBar.GenerateSamples.cs
-.\TotoBar.GenerateSamples.exe
-```
+Librerie incluse: `qrcodegen.js` (MIT, Project Nayuki) e `jsQR.js` (Apache 2.0).

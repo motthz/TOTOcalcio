@@ -8,5 +8,5 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo Installazione completata. Puoi avviare Toto Bar dal menu Start.
+echo Installazione completata. Avvia Toto Bar dall icona sul Desktop o dal menu Start.
 pause
