@@ -63,7 +63,7 @@
       g[j] = (r * 77 + gg * 150 + b * 29) >> 8;
       chroma[j] = Math.max(r, gg, b) - Math.min(r, gg, b);
     }
-    return { w: c.width, h: c.height, g, chroma, scale: s, canvas: c };
+    return { w: c.width, h: c.height, g, chroma, scale: s, canvas: c, src: img };
   }
   function sample(arr, im, x, y) {
     if (x < 0 || y < 0 || x > im.w - 1.001 || y > im.h - 1.001) return -1;
@@ -189,11 +189,28 @@
   }
 
   /* ---------- 2. QR raddrizzato ---------- */
-  function readQr(im, H, L) {
+  // Pezzo della foto originale (a piena risoluzione) attorno al QR: i moduli del codice sono minuscoli.
+  function qrPatch(im, H, L, pad) {
+    const q = L.qrBox, pts = [[q.x - pad, q.y - pad], [q.x + q.w + pad, q.y - pad], [q.x + q.w + pad, q.y + q.h + pad], [q.x - pad, q.y + q.h + pad]].map(([x, y]) => H({ x, y }));
+    if (!im.src || im.scale >= 1) return { im, H };
+    const xs = pts.map(p => p.x / im.scale), ys = pts.map(p => p.y / im.scale);
+    const W0 = im.src.naturalWidth || im.src.width, H0 = im.src.naturalHeight || im.src.height;
+    const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 2), y0 = Math.max(0, Math.floor(Math.min(...ys)) - 2);
+    const x1 = Math.min(W0, Math.ceil(Math.max(...xs)) + 2), y1 = Math.min(H0, Math.ceil(Math.max(...ys)) + 2);
+    if (x1 - x0 < 8 || y1 - y0 < 8 || (x1 - x0) * (y1 - y0) > 4e6) return { im, H };
+    const c = document.createElement('canvas'); c.width = x1 - x0; c.height = y1 - y0;
+    const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(im.src, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data, g = new Uint8ClampedArray(c.width * c.height);
+    for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+    return { im: { w: c.width, h: c.height, g }, H: p => { const r = H(p); return { x: r.x / im.scale - x0, y: r.y / im.scale - y0 }; } };
+  }
+  function readQr(im0, H0, L) {
     if (!window.jsQR) return null;
     const q = L.qrBox, pad = q.w * 0.15;
-    for (const px of [6, 4, 9]) {
-      const n = Math.round((L.qrModules) * px * 1.3), out = new Uint8ClampedArray(n * n * 4), mmPer = (q.w + 2 * pad) / n;
+    const sources = [qrPatch(im0, H0, L, pad)];
+    if (sources[0].im !== im0) sources.push({ im: im0, H: H0 });
+    for (const { im, H } of sources) for (const px of [6, 4, 9]) {
+      const n = Math.round(L.qrModules * px * 1.3), out = new Uint8ClampedArray(n * n * 4), mmPer = (q.w + 2 * pad) / n;
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
         const p = H({ x: q.x - pad + (x + 0.5) * mmPer, y: q.y - pad + (y + 0.5) * mmPer });
         let v = sample(im.g, im, p.x, p.y); if (v < 0) v = 255;
