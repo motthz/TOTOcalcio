@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191a18">
+  <title>Toto Bar — Giocatori</title>
+  <link rel="icon" href="TotoBar.ico">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [hidden]{display:none!important}
+    .top{margin-bottom:26px}
+    .layout{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:clamp(24px,4vw,54px);align-items:start}
+    .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+    .section-head h2{font:21px var(--serif);margin:0}
+    .section-head span{font:11px var(--mono);color:var(--muted);text-transform:uppercase}
+    form{padding:16px 0}
+    .field{margin-bottom:14px}
+    .input[aria-invalid=true]{border-color:var(--red)}
+    .hint{font:11px/1.5 var(--mono);color:var(--subtle);margin-top:5px;min-height:16px}
+    .hint.error{color:var(--red)}
+    .hint.warn{color:var(--amber)}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+    details.bulk{border-top:1px solid var(--line);padding:14px 0}
+    details.bulk summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+    details.bulk summary:hover{color:var(--ink)}
+    details.bulk p{font-size:13px;color:var(--muted);margin:10px 0}
+    textarea.input{min-height:140px;font:13px/1.5 var(--mono);resize:vertical}
+    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;flex-wrap:wrap}
+    .search{flex:1;min-width:200px;max-width:340px}
+    .summary{font:11px var(--mono);color:var(--muted);text-transform:uppercase}
+    table{width:100%;border-collapse:collapse;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+    th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font:11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--subtle);white-space:nowrap}
+    td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:var(--panel2)}
+    tr.editing{background:var(--accent-soft)}
+    .num{font:14px var(--mono);color:var(--accent);width:70px}
+    .name{overflow-wrap:anywhere}
+    .layout>*{min-width:0}
+    .pts{text-align:right;width:130px}
+    td.pts{font:15px var(--mono);font-variant-numeric:tabular-nums}
+    .ops{text-align:right;white-space:nowrap;width:1%}
+    .ops .btn{margin-left:6px}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    @media(max-width:860px){.layout{grid-template-columns:1fr}}
+    @media(max-width:560px){.row2{grid-template-columns:1fr}.pts{width:auto}td,th{padding:8px 5px}.num{width:40px}.ops .btn{display:flex;width:100%;margin:2px 0;padding:4px 8px}.search{max-width:none}}
+  </style>
+</head>
+<body>
+  <main class="shell" id="app"></main>
+  <script src="qrcodegen.js"></script>
+  <script src="app.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { esc, pad, $, $$ } = TB;
+    const normName = s => String(s || '').trim().replace(/\s+/g, ' ');
+    const sameName = (a, b) => normName(a).toLocaleLowerCase('it') === normName(b).toLocaleLowerCase('it');
+    const MAX_POINTS = 9999;
+
+    let state = TB.emptyState();
+    let editingId = null;   // numero del giocatore in modifica
+    const saver = TB.createSaver(() => state, reload);
+
+    $('#app').innerHTML = `
+      <header class="mast">
+        <a class="brand" href="index.html"><div class="mark" aria-hidden="true">⚽</div><div class="brandname">TOTO BAR<small>GESTIONE INTERNA</small></div></a>
+        <div class="mast-right"><nav class="nav" aria-label="Sezioni"><a href="index.html">Schedina</a><a href="partecipanti.html">Classifica</a><a href="giocatori.html" aria-current="page">Giocatori</a></nav><span class="save-state" id="saveState" data-kind="ok">Pronto</span></div>
+      </header>
+      <section class="top"><div class="eyebrow">Elenco giocatori</div><h1 class="title">I giocatori</h1><p class="lead">Inserisci chi partecipa con il suo numero di schedina. Se il totocalcio è già iniziato, indica i punti che ogni giocatore ha già: verranno sommati a quelli delle prossime giornate. Si stampa una schedina per ogni giocatore in elenco.</p></section>
+      <div id="content"></div>`;
+
+    function participants() { return [...state.participants].sort((a, b) => a.id - b.id); }
+    function ticketCount(id) { return state.rounds.reduce((n, r) => n + (r.tickets && r.tickets[id] ? 1 : 0), 0); }
+    function nextFreeNumber(exclude) {
+      const used = new Set(state.participants.filter(p => p.id !== exclude).map(p => p.id));
+      for (let n = 1; n <= 999; n++) if (!used.has(n)) return n;
+      return '';
+    }
+
+    function renderShell() {
+      $('#content').innerHTML = `
+        <div class="layout">
+          <section>
+            <div class="section-head"><h2 id="formTitle">Nuovo giocatore</h2><span id="formMode">inserimento</span></div>
+            <form id="playerForm" novalidate autocomplete="off">
+              <div class="field"><label for="playerName">Nome e cognome</label><input class="input" id="playerName" type="text" maxlength="60" required><div class="hint" id="nameHint"></div></div>
+              <div class="row2">
+                <div class="field"><label for="playerNumber">Numero schedina</label><input class="input" id="playerNumber" type="number" inputmode="numeric" min="1" max="999" step="1" required><div class="hint" id="numberHint"></div></div>
+                <div class="field"><label for="playerPoints">Punti iniziali</label><input class="input" id="playerPoints" type="number" inputmode="numeric" min="0" max="${MAX_POINTS}" step="1" value="0"><div class="hint" id="pointsHint">0 se parte da zero</div></div>
+              </div>
+              <div class="actions"><button class="btn btn-primary" id="saveBtn" type="submit" disabled>Aggiungi giocatore</button><button class="btn btn-ghost" id="cancelEdit" type="button" hidden>Annulla modifica</button></div>
+            </form>
+            <details class="bulk">
+              <summary>Inserisci più giocatori insieme</summary>
+              <p>Una riga per giocatore: <b>numero; nome; punti</b>. I punti si possono omettere.</p>
+              <label class="sr" for="bulkText">Elenco giocatori</label>
+              <textarea class="input" id="bulkText" placeholder="1; Mario Rossi; 42&#10;2; Giulia Conti; 38&#10;3; Luca Ferri"></textarea>
+              <div class="hint" id="bulkHint"></div>
+              <div class="actions"><button class="btn" id="bulkAdd" type="button">Controlla e aggiungi</button></div>
+            </details>
+          </section>
+          <section>
+            <div class="section-head"><h2>Elenco</h2><span id="countLabel"></span></div>
+            <div class="toolbar"><div class="search"><label class="sr" for="filter">Cerca</label><input class="input" id="filter" type="search" placeholder="Cerca per nome o numero"></div><div class="summary" id="summary"></div></div>
+            <div id="list"></div>
+          </section>
+        </div>`;
+      $('#playerForm').addEventListener('input', checkForm);
+      $('#playerForm').addEventListener('submit', submitForm);
+      $('#cancelEdit').addEventListener('click', () => { resetForm(); renderList(); });
+      $('#bulkAdd').addEventListener('click', addBulk);
+      $('#filter').addEventListener('input', renderList);
+      resetForm();
+      renderList();
+    }
+
+    function setHint(id, text, kind, input) {
+      const el = $(id); el.textContent = text; el.className = 'hint' + (kind ? ' ' + kind : '');
+      if (input) { if (kind === 'error') $(input).setAttribute('aria-invalid', 'true'); else $(input).removeAttribute('aria-invalid'); }
+    }
+
+    function checkForm() {
+      const name = normName($('#playerName').value);
+      const numRaw = $('#playerNumber').value.trim(), ptsRaw = $('#playerPoints').value.trim();
+      const num = Number(numRaw), pts = ptsRaw === '' ? 0 : Number(ptsRaw);
+      let ok = true;
+
+      if (numRaw === '') { setHint('#numberHint', 'Inserisci il numero', '', '#playerNumber'); ok = false; }
+      else if (!Number.isInteger(num) || num < 1 || num > 999) { setHint('#numberHint', 'Numero da 1 a 999', 'error', '#playerNumber'); ok = false; }
+      else {
+        const owner = state.participants.find(p => p.id === num && p.id !== editingId);
+        if (owner) { const free = nextFreeNumber(editingId); setHint('#numberHint', `N. ${pad(num)} è già di ${owner.name}.${free ? ' Primo libero: ' + pad(free) : ''}`, 'error', '#playerNumber'); ok = false; }
+        else setHint('#numberHint', 'Numero libero', '', '#playerNumber');
+      }
+
+      if (!Number.isInteger(pts) || pts < 0 || pts > MAX_POINTS) { setHint('#pointsHint', `Numero intero da 0 a ${MAX_POINTS}`, 'error', '#playerPoints'); ok = false; }
+      else setHint('#pointsHint', '0 se parte da zero', '', '#playerPoints');
+
+      if (!name) { setHint('#nameHint', ''); ok = false; }
+      else {
+        const twin = state.participants.find(p => sameName(p.name, name) && p.id !== editingId);
+        setHint('#nameHint', twin ? `Attenzione: c'è già ${twin.name} (N. ${pad(twin.id)}). Aggiungi un dettaglio per distinguerli.` : '', twin ? 'warn' : '');
+      }
+
+      $('#saveBtn').disabled = !ok;
+      return ok ? { id: num, name, initialPoints: pts } : null;
+    }
+
+    function resetForm() {
+      editingId = null;
+      $('#playerForm').reset();
+      $('#playerNumber').value = nextFreeNumber(null);
+      $('#playerPoints').value = 0;
+      $('#formTitle').textContent = 'Nuovo giocatore';
+      $('#formMode').textContent = 'inserimento';
+      $('#saveBtn').textContent = 'Aggiungi giocatore';
+      $('#cancelEdit').hidden = true;
+      checkForm();
+    }
+
+    function startEdit(id) {
+      const p = state.participants.find(x => x.id === id);
+      if (!p) return;
+      editingId = id;
+      $('#playerName').value = p.name;
+      $('#playerNumber').value = p.id;
+      $('#playerPoints').value = Number.isInteger(p.initialPoints) ? p.initialPoints : 0;
+      $('#formTitle').textContent = 'Modifica giocatore';
+      $('#formMode').textContent = 'N. ' + pad(id);
+      $('#saveBtn').textContent = 'Salva modifiche';
+      $('#cancelEdit').hidden = false;
+      checkForm();
+      renderList();
+      $('#playerName').focus();
+    }
+
+    // Se cambia il numero, le schedine già registrate seguono il giocatore.
+    function moveTickets(from, to) {
+      state.rounds.forEach(r => { if (r.tickets && r.tickets[from]) { r.tickets[to] = r.tickets[from]; delete r.tickets[from]; } });
+    }
+
+    async function submitForm(e) {
+      e.preventDefault();
+      const data = checkForm();
+      if (!data) return;
+      if (editingId === null) {
+        state.participants.push(data);
+        TB.toast(`${data.name} aggiunto con il N. ${pad(data.id)}`);
+      } else {
+        const p = state.participants.find(x => x.id === editingId);
+        if (!p) { resetForm(); return; }
+        if (data.id !== p.id) {
+          const tickets = ticketCount(p.id);
+          if (tickets) {
+            const ok = await TB.confirmModal({ title: 'Cambiare numero?', text: `${p.name} ha già ${tickets === 1 ? 'una schedina registrata' : tickets + ' schedine registrate'} con il N. ${pad(p.id)}. Le schedine passano al N. ${pad(data.id)}. Le schedine già stampate riportano ancora il vecchio numero.`, confirm: 'Cambia numero' });
+            if (!ok) return;
+          }
+          moveTickets(p.id, data.id);
+        }
+        Object.assign(p, data);
+        TB.toast('Modifiche salvate per ' + data.name);
+      }
+      saver.schedule();
+      resetForm();
+      renderList();
+      $('#playerName').focus();
+    }
+
+    async function remove(id) {
+      const p = state.participants.find(x => x.id === id);
+      if (!p) return;
+      const tickets = ticketCount(id);
+      const ok = await TB.confirmModal({
+        title: `Eliminare ${p.name}?`,
+        text: tickets ? `Ha ${tickets === 1 ? 'una schedina registrata' : tickets + ' schedine registrate'}: verranno eliminate anche quelle e il giocatore sparirà dalla classifica.` : 'Il giocatore sparirà dall\'elenco, dalla stampa e dalla classifica.',
+        confirm: 'Elimina', danger: true
+      });
+      if (!ok) return;
+      state.participants = state.participants.filter(x => x.id !== id);
+      state.rounds.forEach(r => { if (r.tickets) delete r.tickets[id]; });
+      if (editingId === id) resetForm();
+      saver.schedule();
+      TB.toast(p.name + ' eliminato');
+      renderList();
+      checkForm();
+    }
+
+    function addBulk() {
+      const rows = [], errors = [];
+      const taken = new Map(state.participants.map(p => [p.id, p.name]));
+      $('#bulkText').value.split(/\r?\n/).forEach((line, i) => {
+        if (!line.trim()) return;
+        const parts = line.split(/[;\t]/).map(s => s.trim());
+        const id = Number(parts[0]), name = normName(parts[1]), pts = parts[2] === undefined || parts[2] === '' ? 0 : Number(parts[2]);
+        const where = `Riga ${i + 1}: `;
+        if (!parts[0] || !Number.isInteger(id) || id < 1 || id > 999) errors.push(where + 'numero non valido (1-999)');
+        else if (!name) errors.push(where + 'manca il nome');
+        else if (!Number.isInteger(pts) || pts < 0 || pts > MAX_POINTS) errors.push(where + 'punti non validi');
+        else if (taken.has(id)) errors.push(where + `N. ${pad(id)} già usato da ${taken.get(id)}`);
+        else { taken.set(id, name); rows.push({ id, name, initialPoints: pts }); }
+      });
+      const hint = $('#bulkHint');
+      if (errors.length) { hint.innerHTML = errors.slice(0, 8).map(esc).join('<br>') + (errors.length > 8 ? `<br>…e altri ${errors.length - 8}` : '') + '<br>Nessun giocatore aggiunto: correggi le righe e riprova.'; hint.className = 'hint error'; return; }
+      if (!rows.length) { hint.textContent = 'Nessuna riga da aggiungere'; hint.className = 'hint'; return; }
+      state.participants.push(...rows);
+      saver.schedule();
+      $('#bulkText').value = ''; hint.textContent = '';
+      TB.toast(rows.length === 1 ? '1 giocatore aggiunto' : rows.length + ' giocatori aggiunti');
+      resetForm();
+      renderList();
+    }
+
+    function renderList() {
+      const all = participants();
+      const q = $('#filter').value.trim().toLocaleLowerCase('it');
+      const shown = all.filter(p => !q || p.name.toLocaleLowerCase('it').includes(q) || pad(p.id).includes(q));
+      $('#countLabel').textContent = all.length === 1 ? '1 giocatore' : all.length + ' giocatori';
+      $('#summary').textContent = all.length ? 'Schedine da stampare: ' + all.length : '';
+      const list = $('#list');
+      if (!all.length) { list.innerHTML = '<div class="empty"><strong>Nessun giocatore</strong><p>Aggiungi il primo giocatore con il modulo qui accanto, oppure incolla un elenco intero.</p></div>'; return; }
+      if (!shown.length) { list.innerHTML = '<div class="empty"><p>Nessun giocatore corrisponde alla ricerca.</p></div>'; return; }
+      list.innerHTML = `<table><thead><tr><th>N.</th><th>Giocatore</th><th class="pts">Punti iniz.</th><th class="ops"><span class="sr">Azioni</span></th></tr></thead><tbody>${shown.map(p => `
+        <tr class="${p.id === editingId ? 'editing' : ''}"><td class="num">${pad(p.id)}</td><td class="name">${esc(p.name)}</td><td class="pts">${Number.isInteger(p.initialPoints) ? p.initialPoints : 0}</td>
+        <td class="ops"><button type="button" class="btn btn-ghost btn-small" data-edit="${p.id}" aria-label="Modifica ${esc(p.name)}">Modifica</button><button type="button" class="btn btn-ghost btn-small" data-del="${p.id}" aria-label="Elimina ${esc(p.name)}">Elimina</button></td></tr>`).join('')}</tbody></table>`;
+      $$('[data-edit]', list).forEach(b => b.addEventListener('click', () => startEdit(Number(b.dataset.edit))));
+      $$('[data-del]', list).forEach(b => b.addEventListener('click', () => remove(Number(b.dataset.del))));
+    }
+
+    async function reload() {
+      try {
+        state = await TB.loadState();
+        if (editingId !== null && !state.participants.some(p => p.id === editingId)) resetForm();
+        renderList();
+        checkForm();
+      } catch {}
+    }
+
+    (async function init() {
+      try { await TB.loadSession(); state = await TB.loadState(); }
+      catch { $('#content').innerHTML = `<div class="notice error"><i></i><span><strong>Toto Bar non risponde.</strong> Controlla che il programma sia acceso (icona vicino all'orologio) e ricarica la pagina.</span></div>`; return; }
+      if (TB.session && TB.session.admin === false) { $('#content').innerHTML = `<div class="notice warn"><i></i><span><strong>Elenco giocatori disponibile solo sul PC del bar.</strong></span></div>`; return; }
+      renderShell();
+      TB.connectSync(m => { if (m.type === 'state-changed' && m.version > TB.version && !saver.pending && editingId === null) reload(); });
+    })();
+  })();
+  </script>
+</body>
+</html>
