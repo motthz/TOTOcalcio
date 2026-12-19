@@ -389,6 +389,9 @@
       document.body.classList.add('phone');
       document.title = 'Toto Bar — Acquisisci schedina';
       let round = null, draft = null, photo = null, preview = null, sending = null, connected = false;
+      // altre schedine trovate nella stessa foto, e schedine inviate in attesa della conferma del banco
+      let pending = [];
+      const sent = new Map();
       const app = $('#app');
       const newDraft = () => ({ id: null, name: '', picks: Array(14).fill(''), bonus: -1, score: [null, null], codeRead: false });
 
@@ -422,7 +425,7 @@
         }
         const people = [...state.participants].sort((a, b) => a.id - b.id);
         const known = draft && state.participants.find(p => p.id === draft.id);
-        const photoCard = `<div class="ph-card"><h2>${draft ? 'Schedina' : 'Fotografa la schedina'}</h2>${!draft ? `<p>Inquadra tutta la schedina con il codice QR in alto a destra, ben illuminata.</p>` : ''}
+        const photoCard = `<div class="ph-card"><h2>${draft ? 'Schedina' : 'Fotografa la schedina'}</h2>${!draft ? `<p>Inquadra la schedina, o il foglio intero: le schedine nella foto vengono lette tutte insieme. Serve che si vedano i quattro segni neri agli angoli.</p>` : ''}
           <input type="file" accept="image/*" capture="environment" id="photoInput" class="sr-only">
           ${draft ? `<div class="ph-photo">${photo ? `<img src="${preview || photo}" alt="Foto della schedina" id="photoThumb">` : ''}<div><div class="ph-found">${draft.id ? 'N. ' + pad(draft.id) : 'Numero non letto'}<small>${draft.codeRead ? 'Letto dal codice QR' : 'Scegli il numero qui sotto'}</small></div></div></div>
             <div class="field" style="margin-top:14px"><label for="phNumber">Numero giocatore</label><select class="select" id="phNumber"><option value="">Scegli il numero…</option>${people.map(p => `<option value="${p.id}" ${p.id === draft.id ? 'selected' : ''}>N. ${pad(p.id)} · ${esc(p.name)}</option>`).join('')}<option value="new" ${draft.id && !known ? 'selected' : ''}>Altro numero (nuovo giocatore)</option></select></div>
@@ -430,7 +433,7 @@
             <button class="btn ph-big" style="margin-top:14px" type="button" id="photoBtn">📷 Rifai la foto</button>`
           : `<button class="btn btn-primary ph-big" type="button" id="photoBtn">📷 Fotografa la schedina</button><button class="link-btn" style="margin-top:14px" type="button" id="noPhoto">Inserisci senza foto</button>`}
           <div class="form-msg" id="photoMsg" role="status"></div></div>`;
-        const rows = draft ? round.fixtures.map((f, i) => `<div class="ph-row${draft.unsure && draft.unsure.includes(i) && !draft.picks[i] ? ' ph-unsure' : ''}"><div class="ph-match"><span><small>${pad(i + 1, 2)} · ${esc(f.league)}</small>${esc(f.home)} – ${esc(f.away)}</span></div><div class="seg" role="group" aria-label="Pronostico partita ${i + 1}">${['1', 'X', '2'].map(x => `<button type="button" data-p="${i}" data-v="${x}" aria-pressed="${draft.picks[i] === x}">${x}</button>`).join('')}<button type="button" class="star" data-star="${i}" aria-pressed="${draft.bonus === i}" aria-label="Partita bonus">${draft.bonus === i ? '★' : '☆'}</button></div>${draft.bonus === i ? `<div class="ph-bonus">Risultato esatto <input type="number" inputmode="numeric" min="0" max="30" data-s="0" value="${draft.score[0] ?? ''}" aria-label="Gol ${esc(f.home)}"> : <input type="number" inputmode="numeric" min="0" max="30" data-s="1" value="${draft.score[1] ?? ''}" aria-label="Gol ${esc(f.away)}"></div>` : ''}</div>`).join('') : '';
+        const rows = draft ? round.fixtures.map((f, i) => `<div class="ph-row${draft.unsure && draft.unsure.includes(i) ? ' ph-unsure' : ''}"><div class="ph-match"><span><small>${pad(i + 1, 2)} · ${esc(f.league)}</small>${esc(f.home)} – ${esc(f.away)}</span></div><div class="seg" role="group" aria-label="Pronostico partita ${i + 1}">${['1', 'X', '2'].map(x => `<button type="button" data-p="${i}" data-v="${x}" aria-pressed="${draft.picks[i] === x}">${x}</button>`).join('')}<button type="button" class="star" data-star="${i}" aria-pressed="${draft.bonus === i}" aria-label="Partita bonus">${draft.bonus === i ? '★' : '☆'}</button></div>${draft.bonus === i ? `<div class="ph-bonus">Risultato esatto <input type="number" inputmode="numeric" min="0" max="30" data-s="0" value="${draft.score[0] ?? ''}" aria-label="Gol ${esc(f.home)}"> : <input type="number" inputmode="numeric" min="0" max="30" data-s="1" value="${draft.score[1] ?? ''}" aria-label="Gol ${esc(f.away)}"></div>` : ''}</div>`).join('') : '';
         app.innerHTML = header() + `<p style="margin:0 0 12px;color:var(--muted);font-size:13px">Giornata ${round.number} · ${esc(TB.capital(TB.longDate(round.date)))}</p>` + photoCard +
           (draft ? `<div class="ph-card"><h2>Pronostici</h2><p>Tocca 1, X o 2 come sulla schedina. La stella ☆ indica la partita bonus.</p>${rows}</div>` : '') +
           `<div class="ph-bar" id="phBar"><div class="ph-bar-inner"><small></small><button class="btn btn-primary" type="button" id="sendBtn">Invia al banco</button></div></div>`;
@@ -446,7 +449,7 @@
         $('#phNewId')?.addEventListener('input', e => { const v = Number.parseInt(e.target.value, 10); draft.id = v >= 1 && v <= 999 ? v : null; updateBar(); });
         $('#phNewId')?.addEventListener('change', () => { if (state.participants.some(p => p.id === draft.id)) { draft.newPlayer = false; render(); } });
         $('#phName')?.addEventListener('input', e => { draft.name = e.target.value; updateBar(); });
-        $$('[data-p]').forEach(b => b.addEventListener('click', () => { draft.picks[Number(b.dataset.p)] = b.dataset.v; $$(`[data-p="${b.dataset.p}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); updateBar(); }));
+        $$('[data-p]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.p); draft.picks[i] = b.dataset.v; $$(`[data-p="${i}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); if (draft.unsure) { draft.unsure = draft.unsure.filter(k => k !== i); b.closest('.ph-row').classList.remove('ph-unsure'); } updateBar(); }));
         $$('[data-star]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.star); if (draft.bonus !== i) { draft.bonus = i; draft.score = [null, null]; } const y = scrollY; render(); scrollTo(0, y); $('[data-s="0"]')?.focus(); }));
         $$('[data-s]').forEach(inp => inp.addEventListener('input', () => { const v = Number.parseInt(inp.value, 10); draft.score[Number(inp.dataset.s)] = Number.isInteger(v) && v >= 0 && v <= 30 ? v : null; updateBar(); }));
         $('#sendBtn').addEventListener('click', send);
@@ -454,58 +457,81 @@
 
       async function readPhoto(file) {
         const msg = () => $('#photoMsg');
-        if (msg()) { msg().innerHTML = '<span class="spinner"></span> Leggo la schedina…'; msg().className = 'form-msg'; }
-        let found = null, bitmap = null;
-        try {
-          bitmap = await loadImage(file);
-          found = await decodeQr(bitmap);
-        } catch {
+        if (msg()) { msg().innerHTML = '<span class="spinner"></span> Leggo la foto…'; msg().className = 'form-msg'; }
+        await new Promise(r => setTimeout(r, 30)); // lascia comparire la rotellina
+        let bitmap = null, scan = null;
+        try { bitmap = await loadImage(file); }
+        catch {
           if (!draft) draft = newDraft();
           render(); $('#photoMsg').textContent = 'Non riesco ad aprire la foto. Riprova o scegli il numero a mano.'; $('#photoMsg').className = 'form-msg error';
           return;
         }
-        photo = toJpeg(bitmap, 1100, .72); preview = null;
-        let read = null;
-        const tryRead = f => { try { return f && f.code.roundId === round.id && f.corners && window.TBOmr ? TBOmr.read(bitmap, round, { perPage: f.code.perPage, corners: f.corners }) : null; } catch (e) { console.warn('Lettura segni non riuscita', e); return null; } };
-        read = tryRead(found);
-        // Nella foto c'e' anche un pezzo di un'altra schedina? Se questa non si legge, provo l'altra.
-        if (found && found.corners && !read) {
-          try {
-            const other = await decodeQr(bitmap, [found.corners]);
-            const r2 = other && other.code.number !== found.code.number ? tryRead(other) : null;
-            if (r2) { found = other; read = r2; }
-          } catch {}
+        try { scan = window.TBOmr ? TBOmr.scan(bitmap, round) : null; } catch (e) { console.warn('Lettura non riuscita', e); }
+        const found = scan ? scan.tickets.filter(t => t.picks) : [];
+        if (found.length) {
+          // una schedina per volta, nell'ordine del foglio; le altre aspettano
+          pending = found.map(t => ({ t, total: found.length, photo: cropJpeg(bitmap, t.corners, 1, 1100, .72), preview: cropJpeg(scan.canvas, t.corners, scan.image.scale, 900, .75) }));
+          nextFromSheet(found.length);
+          return;
         }
-        const code = found && found.code;
-        // Rifoto della stessa schedina (o foto senza codice): tengo quello gia' inserito.
+        // Nessuna schedina riconosciuta: provo almeno a leggere il numero dal QR (piu' lento).
+        pending = [];
+        let qr = null;
+        try { qr = await decodeQr(bitmap); } catch {}
+        photo = toJpeg(bitmap, 1100, .72); preview = null;
+        const code = qr && qr.code;
         const keep = draft && (code ? draft.id === code.number : draft.picks.some(Boolean));
         if (!keep) draft = newDraft();
-        if (read) {
-          draft.picks = read.picks.map(p => p || '');
-          if (read.bonus >= 0 && draft.bonus !== read.bonus) { draft.bonus = read.bonus; draft.score = [null, null]; }
-          draft.unsure = read.unsure; draft.fromPhoto = true; preview = read.preview;
-        }
         if (code) {
           draft.codeRead = true; draft.id = code.number; draft.newPlayer = false;
           render();
           const el = $('#photoMsg');
           if (code.roundId !== round.id) { el.textContent = 'Attenzione: questa schedina è di un’altra giornata. Controlla di aver preso quella giusta.'; el.className = 'form-msg error'; return; }
           const p = state.participants.find(x => x.id === code.number);
-          const who = p ? `Schedina di ${p.name}.` : 'Numero letto, ma non è tra i giocatori: scrivi il nome.';
-          if (read) {
-            const got = read.picks.filter(Boolean).length, parts = [got ? `${who} Letti ${got} segni su ${read.picks.length}` : `${who} Non vedo segni sulla schedina: inseriscili qui sotto`];
-            if (read.doubles.length) parts.push(`${read.doubles.length === 1 ? 'una partita ha' : read.doubles.length + ' partite hanno'} più segni`);
-            parts.push(read.bonus >= 0 ? 'bonus trovato: scrivi il risultato' : 'scegli la partita bonus');
-            el.textContent = parts.join(', ') + '. Controlla che corrispondano alla schedina.';
-            el.className = 'form-msg ' + (got === read.picks.length ? 'ok' : 'warn');
-          } else {
-            el.textContent = who + (code.perPage ? ' Non riesco a leggere i segni da questa foto: inseriscili qui sotto, oppure rifai la foto più da vicino e dritta.' : ' Ora inserisci i segni.');
-            el.className = 'form-msg ok';
-          }
+          el.textContent = (p ? `Schedina di ${p.name}.` : 'Numero letto, ma non è tra i giocatori: scrivi il nome.') + ' Non riesco a leggere i segni: inseriscili qui sotto, oppure rifai la foto con i quattro segni neri agli angoli ben visibili.';
+          el.className = 'form-msg warn';
         } else {
           draft.codeRead = false; render();
-          $('#photoMsg').textContent = 'Codice QR non letto: scegli il numero dall’elenco. La foto resta allegata per il controllo al banco.'; $('#photoMsg').className = 'form-msg error';
+          $('#photoMsg').textContent = 'Schedina non riconosciuta: rifai la foto con la schedina intera e i quattro segni neri agli angoli, oppure scegli il numero e inserisci i segni a mano.'; $('#photoMsg').className = 'form-msg error';
         }
+      }
+
+      // Prepara la prossima schedina letta dalla foto.
+      function nextFromSheet(firstOfSheet) {
+        const item = pending.shift(); if (!item) return false;
+        if (!item.t) { restore(item); return true; }
+        const t = item.t, code = t.code;
+        draft = newDraft();
+        draft.picks = t.picks.map(p => p || '');
+        draft.unsure = t.unsure; draft.fromPhoto = true;
+        if (t.bonus >= 0) draft.bonus = t.bonus;
+        photo = item.photo; preview = item.preview;
+        if (code && code.roundId === round.id) { draft.codeRead = true; draft.id = code.number; }
+        render(); scrollTo(0, 0);
+        const el = $('#photoMsg'), parts = [];
+        if (item.total > 1) parts.push(firstOfSheet ? `Trovate ${item.total} schedine nella foto: eccole una alla volta. Questa è la ${item.total - pending.length}ª.` : `Schedina ${item.total - pending.length} di ${item.total}.`);
+        if (code && code.roundId !== round.id) { parts.push('Attenzione: questa schedina è di un’altra giornata.'); el.textContent = parts.join(' '); el.className = 'form-msg error'; return true; }
+        if (!code) parts.push('Numero non letto: sceglilo qui sotto.');
+        else { const p = state.participants.find(x => x.id === code.number); parts.push(p ? `Schedina di ${p.name}.` : 'Numero letto, ma non è tra i giocatori: scrivi il nome.'); }
+        const got = t.picks.filter(Boolean).length;
+        parts.push(got ? `Letti ${got} segni su ${t.picks.length}.` : 'Non vedo segni: inseriscili qui sotto.');
+        if (t.unsure.length) parts.push(`Controlla le righe evidenziate${t.doubles.length ? ' (alcune hanno più segni)' : ''}.`);
+        parts.push(t.bonus >= 0 ? 'Bonus trovato: scrivi il risultato.' : 'Scegli la partita bonus.');
+        el.textContent = parts.join(' ');
+        el.className = 'form-msg ' + (got === t.picks.length && !t.unsure.length && code ? 'ok' : 'warn');
+        return true;
+      }
+
+      // Ritaglia la schedina dalla foto (angoli in pixel della foto originale).
+      function cropJpeg(src, corners, scale, max, q) {
+        const W = src.naturalWidth || src.width, Hh = src.naturalHeight || src.height;
+        const xs = corners.map(p => p.x * scale), ys = corners.map(p => p.y * scale);
+        const m = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 0.05;
+        const x0 = Math.max(0, Math.min(...xs) - m), y0 = Math.max(0, Math.min(...ys) - m), x1 = Math.min(W, Math.max(...xs) + m), y1 = Math.min(Hh, Math.max(...ys) + m);
+        const s = Math.min(1, max / Math.max(x1 - x0, y1 - y0)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round((x1 - x0) * s)); c.height = Math.max(1, Math.round((y1 - y0) * s));
+        c.getContext('2d').drawImage(src, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', q);
       }
 
       function loadImage(file) {
@@ -551,25 +577,40 @@
       function send() {
         if (missingInfo() || !connected) return;
         const known = state.participants.find(p => p.id === draft.id);
-        sending = { proposalId: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), id: draft.id };
-        const ok = sync.send({ type: 'ticket-proposal', proposalId: sending.proposalId, roundId: round.id, ticket: { id: draft.id, name: known ? known.name : draft.name.trim(), picks: draft.picks.slice(), bonus: draft.bonus, score: draft.score.slice() }, photo });
-        if (!ok) { sending = null; TB.toast('Invio non riuscito: controlla il Wi-Fi.', 'error'); updateBar(); return; }
+        const proposalId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        const ok = sync.send({ type: 'ticket-proposal', proposalId, roundId: round.id, ticket: { id: draft.id, name: known ? known.name : draft.name.trim(), picks: draft.picks.slice(), bonus: draft.bonus, score: draft.score.slice() }, photo });
+        if (!ok) { TB.toast('Invio non riuscito: controlla il Wi-Fi.', 'error'); updateBar(); return; }
+        sent.set(proposalId, { id: draft.id, draft, photo, preview });
+        // Altre schedine dalla stessa foto: si passa subito alla prossima, il banco conferma intanto.
+        if (pending.length) { TB.toast(`N. ${pad(draft.id)} inviata al banco`); nextFromSheet(false); return; }
+        sending = { proposalId, id: draft.id };
         app.insertAdjacentHTML('beforeend', `<div class="modal-backdrop" id="waiting"><div class="modal ph-done" role="alertdialog" aria-live="polite"><div class="big"><span class="spinner" style="width:42px;height:42px;border-width:4px"></span></div><h2>Inviata al banco</h2><p class="modal-text">Attendi che la barista la confermi sul PC.</p></div></div>`);
         updateBar();
       }
 
       function onConfirmed(m) {
-        if (!sending || m.proposalId !== sending.proposalId) return;
+        const s = sent.get(m.proposalId); if (!s) return;
+        sent.delete(m.proposalId);
+        if (!sending || m.proposalId !== sending.proposalId) { TB.toast(`Schedina N. ${pad(s.id)} salvata dal banco`); return; }
         const id = sending.id; sending = null;
         $('#waiting')?.remove();
         TB.openModal(`<div class="ph-done"><div class="big">✓</div><h2 id="modalTitle">Schedina N. ${pad(id)} salvata</h2><p class="modal-text">Il banco l’ha confermata.</p><div class="modal-actions" style="justify-content:center"><button class="btn btn-primary ph-big" type="button" data-next autofocus>📷 Fotografa la prossima</button></div></div>`, { dismissable: false, onClose: () => { draft = null; photo = null; preview = null; render(); scrollTo(0, 0); } }).querySelector('[data-next]').addEventListener('click', () => { TB.closeModal(); setTimeout(() => $('#photoBtn')?.click(), 50); });
         load(true);
       }
       function onRejected(m) {
-        if (!sending || m.proposalId !== sending.proposalId) return;
-        sending = null; $('#waiting')?.remove(); updateBar();
-        TB.openModal(`<h2 id="modalTitle">Schedina non salvata</h2><p class="modal-text">${esc(m.reason || 'Il banco ha scartato la schedina.')} Puoi correggerla e inviarla di nuovo.</p><div class="modal-actions"><button class="btn btn-primary" type="button" data-close autofocus>Ok</button></div>`);
+        const s = sent.get(m.proposalId); if (!s) return;
+        sent.delete(m.proposalId);
+        const current = sending && m.proposalId === sending.proposalId;
+        if (current) { sending = null; $('#waiting')?.remove(); updateBar(); }
+        const el = TB.openModal(`<h2 id="modalTitle">Schedina N. ${pad(s.id)} non salvata</h2><p class="modal-text">${esc(m.reason || 'Il banco ha scartato la schedina.')} Puoi correggerla e inviarla di nuovo.</p><div class="modal-actions">${current ? '' : `<button class="btn btn-primary" type="button" data-fix>Correggila ora</button>`}<button class="btn${current ? ' btn-primary' : ''}" type="button" data-close autofocus>${current ? 'Ok' : 'Dopo'}</button></div>`);
+        // Scartata mentre si guardava un'altra schedina: la rimetto in fila per correggerla.
+        if (!current) {
+          const back = { t: null, draft: s.draft, photo: s.photo, preview: s.preview };
+          el.querySelector('[data-fix]').addEventListener('click', () => { if (draft) pending.unshift({ t: null, draft, photo, preview }); restore(back); TB.closeModal(); });
+          el.querySelector('[data-close]').addEventListener('click', () => pending.push(back));
+        }
       }
+      function restore(item) { draft = item.draft; photo = item.photo; preview = item.preview; render(); scrollTo(0, 0); }
 
       async function load(silent) {
         try {

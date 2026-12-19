@@ -16,7 +16,7 @@ Per aggiornare basta rifare l'installazione con il nuovo ZIP: i dati non vengono
 
 1. **Giocatori**: inserisci i giocatori con il loro numero (unico) e gli eventuali punti già fatti.
 2. **Schedina**: Toto Bar scarica le partite reali della domenica e propone le 14 partite (prima Serie A e Serie B, poi le squadre più note e due partite estere di nicchia). Puoi togliere, aggiungere o inserire a mano una partita. Si stampa una schedina per ogni giocatore, sempre della stessa misura (un ottavo di A4), con numero, nomi delle squadre e codice QR.
-3. **Classifica**: premi “Collega il telefono” e inquadra il QR con il telefono (stessa rete Wi-Fi). Dal telefono fotografa la schedina: il numero si legge dal codice QR e i segni 1, X, 2 e la partita bonus vengono letti dalla foto (grazie ai quadratini neri agli angoli). Le partite non lette restano evidenziate da completare; il risultato del bonus si scrive a mano. Controlla sempre i segni prima di inviare. Al banco arriva la proposta con la foto: “Conferma e salva”. Le schedine si possono anche inserire a mano dal PC.
+3. **Classifica**: premi “Collega il telefono” e inquadra il QR con il telefono (stessa rete Wi-Fi). Dal telefono fotografa la schedina, o il foglio intero: ogni schedina nella foto viene trovata dai segni neri agli angoli, il numero si legge dal codice QR e i segni 1, X, 2 e la partita bonus vengono letti dalla penna. Con più schedine nella stessa foto si passano una dopo l'altra e si inviano senza aspettare la conferma del banco. Le partite non sicure restano evidenziate da controllare; il risultato del bonus si scrive a mano. Controlla sempre i segni prima di inviare. Al banco arriva la proposta con la foto: “Conferma e salva”. Le schedine si possono anche inserire a mano dal PC.
 4. I **risultati** arrivano da soli ogni 3 minuti mentre la classifica è aperta. “Risultati a mano” serve per correggerli o per le partite inserite a mano.
 5. Quando tutto è finito, **Chiudi giornata**: i pronostici diventano definitivi e si può preparare la schedina della settimana dopo.
 
@@ -49,6 +49,6 @@ $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 & $csc /target:winexe /win32icon:TotoBar.ico /out:TotoBar.exe /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll AvviaTotoBar.cs
 ```
 
-`dev/server-prova.js` è una copia del server in Node.js, utile per provare le pagine senza Windows (usa i campioni di dati in `dev/campioni-espn`).
+`dev/server-prova.js` è una copia del server in Node.js, utile per provare le pagine senza Windows (usa i campioni di dati in `dev/campioni-espn`). `dev/prova-lettura.html` legge una foto scelta e mostra cosa ha letto; le foto in `dev/foto-prova` con i segni veri vengono controllate da sole (servono foto della schedina attuale).
 
 Librerie incluse: `qrcodegen.js` (MIT, Project Nayuki) e `jsQR.js` (Apache 2.0).
