@@ -87,6 +87,8 @@
     return session;
   }
 
+  const firstRoundNumber = state => Number.isInteger(state && state.firstRound) && state.firstRound >= 1 && state.firstRound <= 999 ? state.firstRound : 1;
+
   function emptyState() {
     return { schema: 2, participants: [], rounds: [], currentRoundId: null, createdAt: new Date().toISOString() };
   }
@@ -101,7 +103,9 @@
       r.status = r.status === 'closed' ? 'closed' : 'open';
     });
     state.rounds.sort((a, b) => a.date.localeCompare(b.date));
-    state.rounds.forEach((r, i) => { r.number = i + 1; });
+    // Numero della prima giornata: si cambia da Impostazioni (per totocalci gia' iniziati).
+    const first = firstRoundNumber(state);
+    state.rounds.forEach((r, i) => { r.number = first + i; });
     return state;
   }
 
@@ -330,14 +334,14 @@
 
   /* ---------- Schedina stampata (usata dalla stampa e dal telefono per misurarla) ---------- */
   function ticketHtml(round, number, perPage) {
-    const rows = round.fixtures.map((f, i) => `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m">${esc(teamCode(f, 'home'))} – ${esc(teamCode(f, 'away'))}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`).join('');
+    const rows = round.fixtures.map((f, i) => `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m">${esc(f.home)}<i>–</i>${esc(f.away)}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`).join('');
     return `<article class="t"><i class="t-f t-f1"></i><i class="t-f t-f2"></i><i class="t-f t-f3"></i><i class="t-f t-f4"></i><header class="t-head"><div><div class="t-title">TOTO BAR</div><div class="t-date">Giornata ${round.number} · ${esc(parseIso(round.date).toLocaleDateString('it-IT'))}</div></div><div class="t-no">N. ${pad(number)}</div><div class="t-qr">${qrSvg(ticketCode(round.id, number, perPage), { label: 'Codice schedina ' + pad(number) })}</div></header>${rows}<footer class="t-foot">Segna 1, X o 2 · Bonus: scrivi il risultato esatto accanto alla ☆ di una sola partita</footer></article>`;
   }
 
   window.TB = {
     LEAGUES, LEAGUE_BY_CODE, TEAM_WEIGHT, esc, pad, $, $$,
     isoDate, parseIso, nextSunday, addDays, compact, longDate, shortDate, capital, kickoffLabel,
-    get session() { return session; }, get version() { return version; }, phoneCode, loadSession, loadState, saveState, createSaver, emptyState, ConflictError,
+    get session() { return session; }, get version() { return version; }, phoneCode, loadSession, loadState, saveState, createSaver, emptyState, normalizeState, firstRoundNumber, ConflictError,
     fetchLeague, parseScoreboard, makeCode, cleanCode, teamCode, outcome, validScore, ticketScore, totals, rankPositions,
     openModal, closeModal, confirmModal, toast, connectSync, qrSvg, ticketCode, readTicketCode, ticketHtml
   };

@@ -40,7 +40,7 @@ jobs:
       - name: Prepara lo ZIP
         shell: pwsh
         run: |
-          $files = 'TotoBar.exe','index.html','partecipanti.html','giocatori.html','app.js','omr.js','style.css','qrcodegen.js','jsQR.js','TotoBar.ico','README.md','Installa-TotoBar.bat','Installa-TotoBar.ps1','Avvia-TotoBar.bat'
+          $files = 'TotoBar.exe','index.html','partecipanti.html','giocatori.html','impostazioni.html','app.js','omr.js','style.css','qrcodegen.js','jsQR.js','TotoBar.ico','README.md','Installa-TotoBar.bat','Installa-TotoBar.ps1','Avvia-TotoBar.bat'
           New-Item -ItemType Directory -Force -Path pacchetto\TotoBar | Out-Null
           foreach ($f in $files) { if (Test-Path $f) { Copy-Item $f pacchetto\TotoBar\ } }
           Compress-Archive -Path pacchetto\TotoBar\* -DestinationPath TotoBar-1.0.0.zip -Force

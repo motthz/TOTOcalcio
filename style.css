@@ -40,33 +40,24 @@ h1.title{font:400 clamp(34px,4.6vw,56px)/1.07 var(--serif);letter-spacing:-.03em
 @media(max-width:700px){.shell{padding:16px 16px 40px}.mast{margin-bottom:24px}.nav{width:100%}.nav a{flex:1;text-align:center;padding:8px 6px}.mast-right{width:100%;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Foglio A4: identico in anteprima e in stampa */
-.paper{width:210mm;height:297mm;padding:8mm;background:#fff;color:#111;display:grid;gap:4mm;font-family:Arial,Helvetica,sans-serif}
-.paper[data-per-page="1"]{grid-template:1fr/1fr}.paper[data-per-page="2"]{grid-template:repeat(2,1fr)/1fr}.paper[data-per-page="4"]{grid-template:repeat(2,1fr)/repeat(2,1fr)}.paper[data-per-page="8"]{grid-template:repeat(4,1fr)/repeat(2,1fr);gap:3mm}
-.t{border:.3mm dashed #b8b8b8;padding:4mm;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.t-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3mm;align-items:start;border-bottom:.4mm solid #111;padding-bottom:2mm;margin-bottom:1.5mm}
-.t-title{font-size:12pt;font-weight:700;letter-spacing:.4pt}.t-date{font-size:8.5pt;margin-top:.8mm}
-.t-no{font-size:11pt;font-weight:700;border:.35mm solid #111;padding:1.2mm 2mm;white-space:nowrap}
-.t-qr{width:20mm;height:20mm}.t-qr svg{display:block;width:100%;height:100%}
-.t-name{font-size:9pt;margin:0 0 1.5mm}.t-name b{font-weight:400;border-bottom:.3mm solid #444;display:inline-block;min-width:60%;padding:0 1mm}
-.t-row{display:grid;grid-template-columns:6mm minmax(0,1fr) 19mm 19mm;align-items:center;gap:1.5mm;flex:1;min-height:0;border-bottom:.2mm solid #ccc;font-size:9pt}
+/* Foglio A4: identico in anteprima e in stampa. La schedina ha sempre la stessa misura
+   (un ottavo di A4); "schedine per foglio" cambia solo quante se ne stampano su un foglio. */
+.paper{width:210mm;height:297mm;padding:8mm;background:#fff;color:#111;display:grid;grid-template-columns:repeat(2,95mm);grid-auto-rows:68mm;gap:3mm;justify-content:center;align-content:start;font-family:Arial,Helvetica,sans-serif}
+.t{position:relative;border:.3mm dashed #b8b8b8;padding:3.2mm 3.4mm;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.t-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2mm;align-items:start;border-bottom:.4mm solid #111;padding-bottom:1mm;margin-bottom:.8mm}
+.t-title{font-size:8.5pt;font-weight:700;letter-spacing:.4pt}.t-date{font-size:6.2pt;margin-top:.3mm}
+.t-no{font-size:8pt;font-weight:700;border:.35mm solid #111;padding:.5mm 1.2mm;white-space:nowrap}
+.t-qr{width:11mm;height:11mm}.t-qr svg{display:block;width:100%;height:100%}
+.t-row{display:grid;grid-template-columns:4mm minmax(0,1fr) 13mm 12mm;align-items:center;gap:.8mm;flex:1;min-height:0;border-bottom:.15mm solid #ccc;font-size:6.8pt}
 .t-row:last-of-type{border-bottom:0}
-.t-n{color:#555;font-size:7.5pt}.t-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;letter-spacing:.6pt;font-family:Consolas,"Courier New",monospace}.t-l{color:#666;font-size:6.5pt;text-transform:uppercase;letter-spacing:.2pt;margin-right:1mm}
-.t-k{font-size:7.5pt;color:#444;text-align:right;white-space:nowrap}
-.t-p{display:flex;gap:1.3mm;justify-content:flex-end}.t-b{width:4.6mm;height:4.6mm;border:.3mm solid #222;display:inline-grid;place-items:center;font-size:6.5pt}
-.t-s{font-size:8pt;text-align:right;white-space:nowrap}.t-s span{font-size:10pt}
-.t-foot{margin-top:1.5mm;padding-top:1.2mm;border-top:.25mm solid #999;text-align:center;font-size:6.8pt;color:#333}
-.paper[data-per-page="1"] .t{padding:7mm}.paper[data-per-page="1"] .t-title{font-size:18pt}.paper[data-per-page="1"] .t-row{font-size:14pt;grid-template-columns:9mm minmax(0,1fr) 30mm 30mm}.paper[data-per-page="1"] .t-b{width:6.5mm;height:6.5mm;font-size:8pt}.paper[data-per-page="1"] .t-qr{width:28mm;height:28mm}.paper[data-per-page="1"] .t-l{font-size:8pt}.paper[data-per-page="1"] .t-name{font-size:12pt}.paper[data-per-page="1"] .t-foot{font-size:9pt}
-.paper[data-per-page="4"] .t{padding:3mm}.paper[data-per-page="4"] .t-title{font-size:9.5pt}.paper[data-per-page="4"] .t-date{font-size:7pt}.paper[data-per-page="4"] .t-no{font-size:9pt;padding:.8mm 1.5mm}.paper[data-per-page="4"] .t-qr{width:15mm;height:15mm}.paper[data-per-page="4"] .t-row{grid-template-columns:4.5mm minmax(0,1fr) 16mm 14mm;gap:1mm;font-size:8.5pt}.paper[data-per-page="4"] .t-l{display:none}.paper[data-per-page="4"] .t-k,.paper[data-per-page="4"] .t-n{font-size:6pt}.paper[data-per-page="4"] .t-b{width:3.8mm;height:3.8mm;font-size:5.5pt}.paper[data-per-page="4"] .t-s{font-size:6.5pt}.paper[data-per-page="4"] .t-s span{font-size:8pt}.paper[data-per-page="4"] .t-name{font-size:7.5pt}.paper[data-per-page="4"] .t-foot{font-size:5.6pt}
-.paper[data-per-page="8"] .t{padding:2mm 2.5mm}.paper[data-per-page="8"] .t-head{padding-bottom:1mm;margin-bottom:.8mm;gap:2mm}.paper[data-per-page="8"] .t-title{font-size:8pt}.paper[data-per-page="8"] .t-date{font-size:6pt;margin-top:.3mm}.paper[data-per-page="8"] .t-no{font-size:7.5pt;padding:.5mm 1mm}.paper[data-per-page="8"] .t-qr{width:10mm;height:10mm}.paper[data-per-page="8"] .t-name{font-size:6.5pt;margin-bottom:.6mm}.paper[data-per-page="8"] .t-row{grid-template-columns:4mm minmax(0,1fr) 13mm 12mm;gap:.8mm;font-size:7pt;border-bottom-width:.15mm}.paper[data-per-page="8"] .t-l{display:none}.paper[data-per-page="8"] .t-k,.paper[data-per-page="8"] .t-n{font-size:5.3pt}.paper[data-per-page="8"] .t-b{width:3.2mm;height:3.2mm;font-size:4.8pt}.paper[data-per-page="8"] .t-p{gap:.8mm}.paper[data-per-page="8"] .t-s{font-size:5.5pt}.paper[data-per-page="8"] .t-s span{font-size:7pt}.paper[data-per-page="8"] .t-foot{display:none}
+.t-n{color:#555;font-size:5.3pt}.t-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.t-m i{font-style:normal;font-weight:400;color:#777;padding:0 .8mm}
+.t-p{display:flex;gap:.8mm;justify-content:flex-end}.t-b{width:3.2mm;height:3.2mm;border:.25mm solid #222;display:inline-grid;place-items:center;font-size:4.8pt;color:#9a9a9a}
+.t-s{font-size:5.5pt;text-align:right;white-space:nowrap;color:#9a9a9a}.t-s span{font-size:7pt}
+.t-foot{display:none}
 /* Segni di riferimento agli angoli: servono al telefono per trovare le caselle nella foto.
    In alto quadrati, in basso rettangoli: cosi' non si confondono con quelli della schedina vicina. */
-.t{position:relative;padding:5mm}.t-f{position:absolute;width:3.2mm;height:3.2mm;background:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.t-f3,.t-f4{width:6.4mm!important}
-.t-f1{top:.9mm;left:.9mm}.t-f2{top:.9mm;right:.9mm}.t-f3{bottom:.9mm;left:.9mm}.t-f4{bottom:.9mm;right:.9mm}
-.t-b,.t-s{color:#9a9a9a}
-.paper[data-per-page="1"] .t{padding:7mm}.paper[data-per-page="1"] .t-f{width:4.5mm;height:4.5mm}.paper[data-per-page="1"] .t-f3,.paper[data-per-page="1"] .t-f4{width:9mm!important}
-.paper[data-per-page="4"] .t{padding:4.2mm}.paper[data-per-page="4"] .t-f{width:2.8mm;height:2.8mm}.paper[data-per-page="4"] .t-f3,.paper[data-per-page="4"] .t-f4{width:5.6mm!important}.paper[data-per-page="4"] .t-f1,.paper[data-per-page="4"] .t-f2{top:.8mm}.paper[data-per-page="4"] .t-f3,.paper[data-per-page="4"] .t-f4{bottom:.8mm}.paper[data-per-page="4"] .t-f1,.paper[data-per-page="4"] .t-f3{left:.8mm}.paper[data-per-page="4"] .t-f2,.paper[data-per-page="4"] .t-f4{right:.8mm}
-.paper[data-per-page="8"] .t{padding:3.2mm 3.4mm}.paper[data-per-page="8"] .t-f{width:2.2mm;height:2.2mm}.paper[data-per-page="8"] .t-f3,.paper[data-per-page="8"] .t-f4{width:4.4mm!important}.paper[data-per-page="8"] .t-f1,.paper[data-per-page="8"] .t-f2{top:.7mm}.paper[data-per-page="8"] .t-f3,.paper[data-per-page="8"] .t-f4{bottom:.7mm}.paper[data-per-page="8"] .t-f1,.paper[data-per-page="8"] .t-f3{left:.7mm}.paper[data-per-page="8"] .t-f2,.paper[data-per-page="8"] .t-f4{right:.7mm}
+.t-f{position:absolute;width:2.2mm;height:2.2mm;background:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.t-f3,.t-f4{width:4.4mm}
+.t-f1{top:.7mm;left:.7mm}.t-f2{top:.7mm;right:.7mm}.t-f3{bottom:.7mm;left:.7mm}.t-f4{bottom:.7mm;right:.7mm}
 .form-msg{min-height:18px;margin-top:8px;font-size:13px;color:var(--muted)}.form-msg.error{color:var(--red)}.form-msg.ok{color:var(--green)}.form-msg.warn{color:var(--amber)}
 .ph-unsure{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--amber);padding-left:10px!important}
