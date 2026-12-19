@@ -1,0 +1,29 @@
+name: Probe dati partite
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-rlqc5h]
+    paths: [.github/workflows/probe-data.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica campioni ESPN
+        run: |
+          mkdir -p dev/campioni-espn
+          for lg in ita.1 ita.2 eng.1 eng.2 esp.1 esp.2 ger.1 ger.2 fra.1 por.1 ned.1 tur.1; do
+            for d in 20261219-20261220 20261213-20261214; do
+              curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/soccer/$lg/scoreboard?dates=$d&limit=200" -o dev/campioni-espn/$lg-$d.json || true
+            done
+          done
+          ls -la dev/campioni-espn
+      - name: Salva nel branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dev/campioni-espn
+          git commit -m "Campioni dati ESPN per i test" || exit 0
+          git push
