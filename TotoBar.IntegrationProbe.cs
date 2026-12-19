@@ -97,8 +97,9 @@ internal static class TotoBarIntegrationProbe
         Check(Send("GET", root + "/api/sport?league=../x&dates=20261220").StatusCode == HttpStatusCode.BadRequest, "campionato non valido rifiutato");
         string today = DateTime.Today.ToString("yyyyMMdd");
         var sport = Send("GET", root + "/api/sport?league=ita.1&dates=" + today + "&fresh=1");
+        var sportStatus = sport.StatusCode;
         string sportBody = Read(sport);
-        Check(sport.StatusCode == HttpStatusCode.OK && sportBody.Contains("\"events\""), "partite reali scaricate da ESPN (" + sportBody.Length + " byte)");
+        Check(sportStatus == HttpStatusCode.OK && sportBody.Contains("\"events\""), "partite reali scaricate da ESPN (" + sportBody.Length + " byte)");
         Check(File.Exists(Path.Combine(data, "cache", "ita.1_" + today + ".json")), "partite salvate per l'uso senza Internet");
 
         using (var phone = new ClientWebSocket())

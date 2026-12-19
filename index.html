@@ -20,7 +20,7 @@
     .ordinal{color:var(--subtle);font:12px var(--mono)}
     .league{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--subtle)}
     .teams{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.teams .dash{color:var(--subtle);font-weight:400;padding:0 6px}
-    .kickoff{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+    .kickoff{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.codes{border:1px dashed var(--line-strong);background:transparent;color:var(--subtle);font:11px var(--mono);letter-spacing:.06em;padding:1px 5px;cursor:pointer}.codes:hover{color:var(--accent);border-color:var(--accent)}
     .icon-btn{width:34px;height:34px;border:1px solid var(--line-strong);background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;border-radius:2px}
     .icon-btn:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}.icon-btn:disabled{opacity:.3;cursor:not-allowed}
     .icon-btn.add{color:var(--accent)}
@@ -54,16 +54,16 @@
     .t-no{font-size:11pt;font-weight:700;border:.35mm solid #111;padding:1.2mm 2mm;white-space:nowrap}
     .t-qr{width:20mm;height:20mm}.t-qr svg{display:block;width:100%;height:100%}
     .t-name{font-size:9pt;margin:0 0 1.5mm}.t-name b{font-weight:400;border-bottom:.3mm solid #444;display:inline-block;min-width:60%;padding:0 1mm}
-    .t-row{display:grid;grid-template-columns:6mm minmax(0,1fr) 13mm 19mm 19mm;align-items:center;gap:1.5mm;flex:1;min-height:0;border-bottom:.2mm solid #ccc;font-size:9pt}
+    .t-row{display:grid;grid-template-columns:6mm minmax(0,1fr) 19mm 19mm;align-items:center;gap:1.5mm;flex:1;min-height:0;border-bottom:.2mm solid #ccc;font-size:9pt}
     .t-row:last-of-type{border-bottom:0}
-    .t-n{color:#555;font-size:7.5pt}.t-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t-l{color:#666;font-size:6.5pt;text-transform:uppercase;letter-spacing:.2pt;margin-right:1mm}
+    .t-n{color:#555;font-size:7.5pt}.t-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;letter-spacing:.6pt;font-family:Consolas,"Courier New",monospace}.t-l{color:#666;font-size:6.5pt;text-transform:uppercase;letter-spacing:.2pt;margin-right:1mm}
     .t-k{font-size:7.5pt;color:#444;text-align:right;white-space:nowrap}
     .t-p{display:flex;gap:1.3mm;justify-content:flex-end}.t-b{width:4.6mm;height:4.6mm;border:.3mm solid #222;display:inline-grid;place-items:center;font-size:6.5pt}
     .t-s{font-size:8pt;text-align:right;white-space:nowrap}.t-s span{font-size:10pt}
     .t-foot{margin-top:1.5mm;padding-top:1.2mm;border-top:.25mm solid #999;text-align:center;font-size:6.8pt;color:#333}
-    .paper[data-per-page="1"] .t{padding:7mm}.paper[data-per-page="1"] .t-title{font-size:18pt}.paper[data-per-page="1"] .t-row{font-size:12pt;grid-template-columns:8mm minmax(0,1fr) 18mm 26mm 24mm}.paper[data-per-page="1"] .t-b{width:6.5mm;height:6.5mm;font-size:8pt}.paper[data-per-page="1"] .t-qr{width:28mm;height:28mm}.paper[data-per-page="1"] .t-l{font-size:8pt}.paper[data-per-page="1"] .t-name{font-size:12pt}.paper[data-per-page="1"] .t-foot{font-size:9pt}
-    .paper[data-per-page="4"] .t{padding:3mm}.paper[data-per-page="4"] .t-title{font-size:9.5pt}.paper[data-per-page="4"] .t-date{font-size:7pt}.paper[data-per-page="4"] .t-no{font-size:9pt;padding:.8mm 1.5mm}.paper[data-per-page="4"] .t-qr{width:15mm;height:15mm}.paper[data-per-page="4"] .t-row{grid-template-columns:4mm minmax(0,1fr) 9mm 15mm 13mm;gap:1mm;font-size:7.3pt}.paper[data-per-page="4"] .t-l{display:none}.paper[data-per-page="4"] .t-k,.paper[data-per-page="4"] .t-n{font-size:6pt}.paper[data-per-page="4"] .t-b{width:3.8mm;height:3.8mm;font-size:5.5pt}.paper[data-per-page="4"] .t-s{font-size:6.5pt}.paper[data-per-page="4"] .t-s span{font-size:8pt}.paper[data-per-page="4"] .t-name{font-size:7.5pt}.paper[data-per-page="4"] .t-foot{font-size:5.6pt}
-    .paper[data-per-page="8"] .t{padding:2mm 2.5mm}.paper[data-per-page="8"] .t-head{padding-bottom:1mm;margin-bottom:.8mm;gap:2mm}.paper[data-per-page="8"] .t-title{font-size:8pt}.paper[data-per-page="8"] .t-date{font-size:6pt;margin-top:.3mm}.paper[data-per-page="8"] .t-no{font-size:7.5pt;padding:.5mm 1mm}.paper[data-per-page="8"] .t-qr{width:10mm;height:10mm}.paper[data-per-page="8"] .t-name{font-size:6.5pt;margin-bottom:.6mm}.paper[data-per-page="8"] .t-row{grid-template-columns:3.5mm minmax(0,1fr) 8mm 12.5mm 11mm;gap:.8mm;font-size:6.3pt;border-bottom-width:.15mm}.paper[data-per-page="8"] .t-l{display:none}.paper[data-per-page="8"] .t-k,.paper[data-per-page="8"] .t-n{font-size:5.3pt}.paper[data-per-page="8"] .t-b{width:3.2mm;height:3.2mm;font-size:4.8pt}.paper[data-per-page="8"] .t-p{gap:.8mm}.paper[data-per-page="8"] .t-s{font-size:5.5pt}.paper[data-per-page="8"] .t-s span{font-size:7pt}.paper[data-per-page="8"] .t-foot{display:none}
+    .paper[data-per-page="1"] .t{padding:7mm}.paper[data-per-page="1"] .t-title{font-size:18pt}.paper[data-per-page="1"] .t-row{font-size:14pt;grid-template-columns:9mm minmax(0,1fr) 30mm 30mm}.paper[data-per-page="1"] .t-b{width:6.5mm;height:6.5mm;font-size:8pt}.paper[data-per-page="1"] .t-qr{width:28mm;height:28mm}.paper[data-per-page="1"] .t-l{font-size:8pt}.paper[data-per-page="1"] .t-name{font-size:12pt}.paper[data-per-page="1"] .t-foot{font-size:9pt}
+    .paper[data-per-page="4"] .t{padding:3mm}.paper[data-per-page="4"] .t-title{font-size:9.5pt}.paper[data-per-page="4"] .t-date{font-size:7pt}.paper[data-per-page="4"] .t-no{font-size:9pt;padding:.8mm 1.5mm}.paper[data-per-page="4"] .t-qr{width:15mm;height:15mm}.paper[data-per-page="4"] .t-row{grid-template-columns:4.5mm minmax(0,1fr) 16mm 14mm;gap:1mm;font-size:8.5pt}.paper[data-per-page="4"] .t-l{display:none}.paper[data-per-page="4"] .t-k,.paper[data-per-page="4"] .t-n{font-size:6pt}.paper[data-per-page="4"] .t-b{width:3.8mm;height:3.8mm;font-size:5.5pt}.paper[data-per-page="4"] .t-s{font-size:6.5pt}.paper[data-per-page="4"] .t-s span{font-size:8pt}.paper[data-per-page="4"] .t-name{font-size:7.5pt}.paper[data-per-page="4"] .t-foot{font-size:5.6pt}
+    .paper[data-per-page="8"] .t{padding:2mm 2.5mm}.paper[data-per-page="8"] .t-head{padding-bottom:1mm;margin-bottom:.8mm;gap:2mm}.paper[data-per-page="8"] .t-title{font-size:8pt}.paper[data-per-page="8"] .t-date{font-size:6pt;margin-top:.3mm}.paper[data-per-page="8"] .t-no{font-size:7.5pt;padding:.5mm 1mm}.paper[data-per-page="8"] .t-qr{width:10mm;height:10mm}.paper[data-per-page="8"] .t-name{font-size:6.5pt;margin-bottom:.6mm}.paper[data-per-page="8"] .t-row{grid-template-columns:4mm minmax(0,1fr) 13mm 12mm;gap:.8mm;font-size:7pt;border-bottom-width:.15mm}.paper[data-per-page="8"] .t-l{display:none}.paper[data-per-page="8"] .t-k,.paper[data-per-page="8"] .t-n{font-size:5.3pt}.paper[data-per-page="8"] .t-b{width:3.2mm;height:3.2mm;font-size:4.8pt}.paper[data-per-page="8"] .t-p{gap:.8mm}.paper[data-per-page="8"] .t-s{font-size:5.5pt}.paper[data-per-page="8"] .t-s span{font-size:7pt}.paper[data-per-page="8"] .t-foot{display:none}
     #printArea{display:none}
     @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
     @media(max-width:700px){.title-row{grid-template-columns:1fr;gap:18px}.round-box{min-width:0}.match{grid-template-columns:24px minmax(0,1fr) auto 34px;gap:8px}.teams{font-size:14px}.pool-tools,.manual-grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.preview-frame{width:260px;height:calc(260px * 297 / 210)}.actions{justify-content:stretch}.actions .btn{flex:1}}
@@ -117,7 +117,7 @@
       </section>
 
       <section class="panel" aria-labelledby="printTitle">
-        <div class="print-head"><h2 id="printTitle">Copie e stampa</h2><p>Una schedina per ogni giocatore, con numero, nome e codice QR: il telefono lo legge dalla foto e sa subito di chi è.</p></div>
+        <div class="print-head"><h2 id="printTitle">Copie e stampa</h2><p>Una schedina per ogni giocatore, solo con il suo numero e un codice QR che il telefono legge dalla foto. Le squadre sono stampate con la sigla di 3 lettere: tocca una sigla per cambiarla.</p></div>
         <div class="controls">
           <div class="field"><span class="label">Schedine da stampare</span><div class="copies" id="copyCount">0</div><a class="copies-link" href="giocatori.html">una per ogni giocatore · gestisci</a></div>
           <div class="field"><label for="perPage">Schedine per foglio</label><select class="select" id="perPage"><option value="1">1 per foglio</option><option value="2" selected>2 per foglio</option><option value="4">4 per foglio</option><option value="8">8 per foglio (piccole)</option></select></div>
@@ -202,7 +202,7 @@
       renderAll();
     }
 
-    const fromEvent = e => ({ key: 'e' + e.eventId, eventId: e.eventId, leagueCode: e.leagueCode, league: e.league, home: e.home, away: e.away, kickoff: e.kickoff, manual: false, postponed: e.state === 'postponed', result: null });
+    const fromEvent = e => ({ key: 'e' + e.eventId, eventId: e.eventId, leagueCode: e.leagueCode, league: e.league, home: e.home, away: e.away, homeCode: e.homeCode, awayCode: e.awayCode, kickoff: e.kickoff, manual: false, postponed: e.state === 'postponed', result: null });
 
     function popularity(e) { return (TB.TEAM_WEIGHT[e.home] || 1) + (TB.TEAM_WEIGHT[e.away] || 1); }
     function weightedPick(items, weight) {
@@ -272,12 +272,13 @@
     }
 
     function matchRow(f, index, removable) {
-      return `<div class="match"><div class="ordinal">${pad(index + 1, 2)}</div><div style="min-width:0"><div class="league">${esc(f.league)}${f.manual ? ' · a mano' : ''}${f.postponed ? ' · <span style="color:var(--red)">rinviata</span>' : ''}</div><div class="teams">${esc(f.home)}<span class="dash">—</span>${esc(f.away)}</div></div><div class="kickoff">${esc(TB.kickoffLabel(f, round.date))}</div><button class="icon-btn" type="button" data-remove="${index}" ${removable ? '' : 'disabled'} title="Togli dalla schedina" aria-label="Togli ${esc(f.home)} – ${esc(f.away)}">×</button></div>`;
+      return `<div class="match"><div class="ordinal">${pad(index + 1, 2)}</div><div style="min-width:0"><div class="league">${esc(f.league)}${f.manual ? ' · a mano' : ''}${f.postponed ? ' · <span style="color:var(--red)">rinviata</span>' : ''}</div><div class="teams">${esc(f.home)}<span class="dash">—</span>${esc(f.away)}</div></div><div class="kickoff"><button class="codes" type="button" data-codes="${index}" title="Sigle stampate sulla schedina: tocca per modificarle">${esc(TB.teamCode(f, 'home'))}–${esc(TB.teamCode(f, 'away'))}</button>${esc(TB.kickoffLabel(f, round.date))}</div><button class="icon-btn" type="button" data-remove="${index}" ${removable ? '' : 'disabled'} title="Togli dalla schedina" aria-label="Togli ${esc(f.home)} – ${esc(f.away)}">×</button></div>`;
     }
 
     function renderSelected() {
       const n = round.fixtures.length, lock = locked();
       $('#matchList').innerHTML = n ? round.fixtures.map((f, i) => matchRow(f, i, !lock)).join('') : `<div class="empty" style="border-top:0"><strong>${poolStatus.loading ? 'Carico le partite…' : 'Nessuna partita scelta'}</strong><p>${poolStatus.loading ? 'Un attimo: sto scaricando il calendario reale.' : 'Premi “Proponi 14 partite” oppure aggiungile dall’elenco qui sotto.'}</p></div>`;
+      $$('[data-codes]').forEach(b => b.addEventListener('click', () => editCodes(Number(b.dataset.codes))));
       $$('[data-remove]').forEach(b => b.addEventListener('click', () => { round.fixtures.splice(Number(b.dataset.remove), 1); round.autoProposal = false; persist(); renderAll(); }));
       $('#selectionCount').textContent = `${n} / 14`;
       const msg = $('#selectionMessage');
@@ -316,14 +317,24 @@
       $('#manualForm').querySelectorAll('input,button').forEach(el => { el.disabled = lock; });
     }
 
+    function editCodes(i) {
+      const f = round.fixtures[i]; if (!f) return;
+      const el = TB.openModal(`<h2 id="modalTitle">Sigle sulla schedina</h2><p class="modal-text">${esc(f.home)} – ${esc(f.away)}. Sulla schedina stampata compaiono solo le sigle di 3 lettere.</p><div class="manual-grid" style="margin-top:12px"><div class="field"><label for="codeHome">${esc(f.home)}</label><input class="input" id="codeHome" maxlength="3" value="${esc(TB.teamCode(f, 'home'))}" style="text-transform:uppercase" autofocus></div><div class="field"><label for="codeAway">${esc(f.away)}</label><input class="input" id="codeAway" maxlength="3" value="${esc(TB.teamCode(f, 'away'))}" style="text-transform:uppercase"></div></div><div class="form-msg" id="codeMsg"></div><div class="modal-actions"><button class="btn btn-primary" type="button" data-save>Salva sigle</button><button class="btn btn-ghost" type="button" data-close>Annulla</button></div>`);
+      el.querySelector('[data-save]').addEventListener('click', () => {
+        const h = TB.cleanCode(el.querySelector('#codeHome').value), a = TB.cleanCode(el.querySelector('#codeAway').value);
+        if (!h || !a) { el.querySelector('#codeMsg').textContent = 'Scrivi 2 o 3 lettere per ogni squadra.'; el.querySelector('#codeMsg').className = 'form-msg error'; return; }
+        f.homeCode = h; f.awayCode = a; persist(); TB.closeModal(); renderAll(); TB.toast('Sigle aggiornate');
+      });
+    }
+
     /* ---------- Stampa ---------- */
     const players = () => [...state.participants].sort((a, b) => a.id - b.id);
     function copySettings() { return { n: Math.max(1, players().length), p: Number($('#perPage').value) }; }
 
     function ticketHtml(person) {
       const number = person.id;
-      const rows = round.fixtures.map((f, i) => `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m"><span class="t-l">${esc(f.league)}</span>${esc(f.home)} – ${esc(f.away)}</span><span class="t-k">${esc(TB.kickoffLabel(f, round.date))}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`).join('');
-      return `<article class="t"><header class="t-head"><div><div class="t-title">TOTO BAR · SCHEDINA</div><div class="t-date">Giornata ${round.number} · ${esc(TB.capital(TB.longDate(round.date)))}</div></div><div class="t-no">N. ${pad(number)}</div><div class="t-qr">${TB.qrSvg(TB.ticketCode(round.id, number), { label: 'Codice schedina ' + pad(number) })}</div></header><div class="t-name">Giocatore: <b>${esc(person.name)}</b></div>${rows}<footer class="t-foot">Segna 1, X o 2 su ogni riga · Scegli UNA partita bonus ☆ e scrivi il risultato esatto · Punti: 2 per 1 o 2, 1 per X, bonus esatto 1 punto per gol (0-0 = 1)</footer></article>`;
+      const rows = round.fixtures.map((f, i) => `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m">${esc(TB.teamCode(f, 'home'))} – ${esc(TB.teamCode(f, 'away'))}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`).join('');
+      return `<article class="t"><header class="t-head"><div><div class="t-title">TOTO BAR</div><div class="t-date">Giornata ${round.number} · ${esc(TB.parseIso(round.date).toLocaleDateString('it-IT'))}</div></div><div class="t-no">N. ${pad(number)}</div><div class="t-qr">${TB.qrSvg(TB.ticketCode(round.id, number), { label: 'Codice schedina ' + pad(number) })}</div></header>${rows}<footer class="t-foot">Segna 1, X o 2 · Un solo bonus ☆ con risultato esatto</footer></article>`;
     }
     function sheetHtml(start, p) { const list = players().slice(start - 1, start - 1 + p); return `<section class="paper" data-per-page="${p}">${list.map(ticketHtml).join('')}</section>`; }
 
@@ -394,7 +405,7 @@
       if (round.fixtures.some(f => sameMatch(f, candidate))) return fail('Questa partita è già nella schedina.');
       const real = pool.find(x => sameMatch(x, candidate));
       if (real) { msg.textContent = 'Questa partita è nell’elenco reale: cercala qui sopra per avere orario e risultato automatici.'; msg.className = 'form-msg error'; $('#matchSearch').value = home; renderPool(); return; }
-      round.fixtures.push({ key: 'm' + Date.now().toString(36), eventId: null, leagueCode: null, league, home, away, kickoff: when ? new Date(when).toISOString() : null, manual: true, postponed: false, result: null });
+      round.fixtures.push({ key: 'm' + Date.now().toString(36), eventId: null, leagueCode: null, league, home, away, homeCode: TB.makeCode(home), awayCode: TB.makeCode(away), kickoff: when ? new Date(when).toISOString() : null, manual: true, postponed: false, result: null });
       round.fixtures.sort(byKickoff); round.autoProposal = false;
       e.target.reset(); msg.textContent = 'Partita aggiunta. Il risultato andrà inserito a mano nella Classifica.'; msg.className = 'form-msg ok';
       persist(); renderAll();

@@ -148,6 +148,17 @@
     return TEAM_ALIASES[name] || name;
   }
 
+  // Sigla di 3 lettere per la stampa (es. JUV, INT). Se manca, la ricavo dal nome.
+  const PREFIXES = /^(FC|AC|AS|SS|SSC|US|ACF|AFC|CF|SC|SV|VFB|VFL|TSG|RC|RCD|CD|UD|SD|OGC|SL|SK|FK)\s+/i;
+  function makeCode(name) {
+    const clean = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(PREFIXES, '').replace(/[^A-Za-z0-9 ]/g, '').trim();
+    const words = clean.split(/\s+/).filter(Boolean);
+    const base = words.length > 1 && words[0].length <= 2 ? words[1] : (words[0] || clean);
+    return (base || 'XXX').slice(0, 3).toUpperCase().padEnd(3, 'X');
+  }
+  const cleanCode = code => { const c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3); return c.length >= 2 ? c : ''; };
+  const teamCode = (fixture, side) => cleanCode(fixture[side + 'Code']) || makeCode(fixture[side]);
+
   function parseScoreboard(json, code) {
     const league = LEAGUE_BY_CODE[code];
     const events = Array.isArray(json && json.events) ? json.events : [];
@@ -170,6 +181,8 @@
         league: league ? league.name : code,
         home: teamName(home.team),
         away: teamName(away.team),
+        homeCode: cleanCode(home.team && home.team.abbreviation) || makeCode(teamName(home.team)),
+        awayCode: cleanCode(away.team && away.team.abbreviation) || makeCode(teamName(away.team)),
         kickoff: event.date || competition.date || null,
         state: postponed ? 'postponed' : final ? 'final' : live ? 'live' : 'scheduled',
         detail: status.shortDetail || status.detail || '',
@@ -317,7 +330,7 @@
     LEAGUES, LEAGUE_BY_CODE, TEAM_WEIGHT, esc, pad, $, $$,
     isoDate, parseIso, nextSunday, addDays, compact, longDate, shortDate, capital, kickoffLabel,
     get session() { return session; }, get version() { return version; }, phoneCode, loadSession, loadState, saveState, createSaver, emptyState, ConflictError,
-    fetchLeague, parseScoreboard, outcome, validScore, ticketScore, totals, rankPositions,
+    fetchLeague, parseScoreboard, makeCode, cleanCode, teamCode, outcome, validScore, ticketScore, totals, rankPositions,
     openModal, closeModal, confirmModal, toast, connectSync, qrSvg, ticketCode, readTicketCode
   };
 })();
