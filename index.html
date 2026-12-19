@@ -3,127 +3,421 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Toto Bar — Preparazione schedina</title>
+  <title>Toto Bar — Schedina della settimana</title>
+  <link rel="icon" href="TotoBar.ico">
+  <link rel="stylesheet" href="style.css">
   <style>
-:root{--bg:#191a18;--panel:#20211e;--panel2:#272824;--line:rgba(237,234,226,.13);--ink:#e7e3da;--muted:#b0ada4;--subtle:#89877f;--accent:#d18a67;--accent-soft:#30251f;--amber:#d18a67;--paper:#e7e3da;--paper-ink:#24241f;--serif:Georgia,"Times New Roman",serif;--mono:"Consolas","SFMono-Regular",monospace}
-*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Arial,sans-serif}.shell{width:min(1320px,100%);margin:0 auto;padding:34px 44px 72px}.mast{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:54px}.brand{display:flex;align-items:center;gap:12px}.mark{width:34px;height:34px;border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);font-size:18px}.brandname{font-size:12px;font-weight:700;letter-spacing:1.6px}.brandname small{display:block;color:var(--subtle);font:9px/1.4 var(--mono);letter-spacing:1.1px;margin-top:3px}.role{color:var(--muted);font:10px var(--mono);letter-spacing:.04em}.role:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);vertical-align:1px;margin-right:8px}
-.title-row{display:grid;grid-template-columns:minmax(0,7fr) minmax(190px,3fr);align-items:end;gap:36px;margin-bottom:38px}.eyebrow{font:10px var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-bottom:13px}.title-row h1{font:400 clamp(38px,5vw,58px)/1.07 var(--serif);letter-spacing:-.03em;margin:0}.title-row p{color:var(--muted);margin:12px 0 0;font-size:15px;max-width:60ch;overflow-wrap:anywhere}.round{border-left:1px solid var(--accent);padding:3px 0 3px 16px;color:var(--muted);font:10px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.07em}.round strong{display:block;color:var(--ink);font:20px/1.3 var(--serif);letter-spacing:-.02em;text-transform:none;margin-top:5px}
-.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,.7fr);gap:clamp(28px,5vw,72px);align-items:start}.panel{background:transparent;border:0;border-top:1px solid var(--ink);overflow:hidden}.panel-head{padding:18px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line)}.panel-head h2{font:22px/1.15 var(--serif);letter-spacing:-.02em;margin:0}.panel-head p{font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 0;max-width:52ch}.panel-title{min-width:0}.panel-tools{display:flex;align-items:center;gap:12px}.pill{font:10px var(--mono);color:var(--accent);border-left:1px solid var(--accent);padding:2px 0 2px 8px;white-space:nowrap}.auto-btn{border:0;border-bottom:1px solid var(--accent);background:transparent;color:var(--accent);padding:7px 0;font:600 11px "Segoe UI",Arial,sans-serif;white-space:nowrap;cursor:pointer;transition:color 150ms ease-out,border-color 150ms ease-out}.auto-btn:hover{color:var(--ink);border-color:var(--ink)}.matches{padding:0}.match{min-height:59px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:34px minmax(0,1fr) 48px 28px;align-items:center;gap:12px}.match:last-child{border:0}.ordinal{color:var(--subtle);font:10px var(--mono);font-variant-numeric:tabular-nums}.fixture{min-width:0}.league{font:9px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--subtle);margin-bottom:2px}.teams{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dash{color:var(--subtle);font-weight:400;padding:0 6px}.kickoff{font:11px var(--mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.remove-btn,.add-btn{width:27px;height:27px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;transition:color 150ms ease-out,border-color 150ms ease-out,transform 150ms ease-out}.remove-btn:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px)}.add-btn{color:var(--accent)}.add-btn:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}.add-btn:disabled{opacity:.35;cursor:default}.selected-note{padding:12px 0;border-top:1px solid var(--line);color:var(--muted);font:10px var(--mono);display:flex;justify-content:space-between;gap:8px}.selected-note strong{color:var(--accent);font-weight:500}.available{border-top:1px solid var(--line)}.available summary{list-style:none;padding:14px 0;cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;display:flex;justify-content:space-between;gap:10px}.available summary::-webkit-details-marker{display:none}.available summary:after{content:'＋';color:var(--accent);font-size:14px}.available[open] summary:after{content:'−'}.available summary span{color:var(--muted);font-size:11px;font-weight:400;margin-left:auto}.pool-tools{display:flex;gap:8px;padding:0 0 12px}.pool-tools select,.pool-tools input{min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);outline:none;padding:8px 4px;font-size:12px}.pool-tools select{flex:0 0 42%}.pool-tools input{flex:1}.pool-tools select:focus,.pool-tools input:focus,.control select:focus,.control input:focus{border-color:var(--accent)}.available-list{max-height:300px;overflow:auto;padding:0 0 8px}.available-list .match{grid-template-columns:minmax(0,1fr) 48px 28px;min-height:54px}.empty-pool{padding:18px 0;color:var(--subtle);font-size:12px}.control select,.control input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);outline:none;padding:8px 2px}
-.print-panel{padding-bottom:16px}.print-head{padding:18px 0 14px}.print-head h2{font:22px/1.15 var(--serif);letter-spacing:-.02em;margin:0}.print-head p{font-size:13px;line-height:1.55;color:var(--muted);margin:7px 0 0;max-width:40ch}.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:4px 0 20px}.control label{display:block;font:9px var(--mono);color:var(--subtle);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}.control input,.control select{width:100%;height:34px;font-size:13px}.preview-top{margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font:9px var(--mono);letter-spacing:.05em}.preview-nav{display:flex;align-items:center;gap:8px}.navbtn{width:26px;height:25px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:0;cursor:pointer;transition:background 150ms ease-out}.navbtn:hover:not(:disabled){background:var(--panel2)}.navbtn:disabled{opacity:.35;cursor:default}.preview-viewport{margin:0 auto;width:min(290px,calc(100% - 24px));aspect-ratio:210/297;background:#302f2a;padding:10px}.sheet{background:var(--paper);color:var(--paper-ink);width:100%;height:100%;padding:5px;display:grid;gap:5px;overflow:hidden}.sheet[data-per-page="1"]{grid-template-columns:1fr;grid-template-rows:1fr}.sheet[data-per-page="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.sheet[data-per-page="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-.ticket{border:1px solid #d5d4cb;padding:5px;min-height:0;overflow:hidden;display:flex;flex-direction:column}.ticket-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #30302a;padding-bottom:4px;margin-bottom:3px}.ticket-title{font:800 9px var(--mono);letter-spacing:.04em;text-transform:uppercase}.ticket-date{font:7px var(--mono);color:#65645b;margin-top:2px}.ticket-no{font:800 8px var(--mono);border:1px solid #30302a;padding:3px 4px;white-space:nowrap}.ticket-name{font:7px var(--mono);color:#44443d;margin-bottom:3px}.ticket-row{display:grid;grid-template-columns:14px minmax(0,1fr) 42px 25px;align-items:center;gap:2px;min-height:0;flex:1;border-bottom:1px solid #e8e6de;font:6.5px/1.05 var(--mono)}.ticket-row:last-child{border:0}.ticket-num{color:#68675f;font-size:6px}.ticket-teams{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ticket-picks{display:flex;gap:2px;justify-content:flex-end}.box{width:10px;height:10px;border:1px solid #505047;display:inline-grid;place-items:center;font-size:5px}.bonus-score{font-size:6px;text-align:right;white-space:nowrap}.bonus-star{color:var(--accent);font-size:8px;margin-right:1px}.blank{color:#66665e}.paper-foot{margin-top:auto;padding-top:3px;border-top:1px solid #d8d6cd;text-align:center;font:6px var(--mono);color:#64635b}.sheet[data-per-page="8"]{grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr)}.sheet[data-per-page="16"]{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}.sheet[data-per-page="8"] .ticket,.sheet[data-per-page="16"] .ticket{padding:3px}.sheet[data-per-page="8"] .ticket-title,.sheet[data-per-page="16"] .ticket-title{font-size:7px}.sheet[data-per-page="8"] .ticket-row,.sheet[data-per-page="16"] .ticket-row{grid-template-columns:10px minmax(0,1fr) 32px 22px;gap:1px;font-size:5px}.sheet[data-per-page="8"] .box,.sheet[data-per-page="16"] .box{width:7px;height:7px;font-size:4px}.sheet[data-per-page="8"] .ticket-teams,.sheet[data-per-page="16"] .ticket-teams{font-size:5px}.sheet[data-per-page="8"] .ticket-name,.sheet[data-per-page="8"] .paper-foot,.sheet[data-per-page="16"] .ticket-name,.sheet[data-per-page="16"] .paper-foot{font-size:5px}.sheet[data-per-page="16"] .ticket{padding:1px}.sheet[data-per-page="16"] .ticket-head{padding-bottom:1px;margin-bottom:1px}.sheet[data-per-page="16"] .ticket-title{font-size:5px;letter-spacing:0}.sheet[data-per-page="16"] .ticket-date,.sheet[data-per-page="16"] .ticket-no{font-size:4px}.sheet[data-per-page="16"] .ticket-no{padding:1px}.sheet[data-per-page="16"] .ticket-row{grid-template-columns:6px minmax(0,1fr) 15px 15px;gap:0;font-size:4px}.sheet[data-per-page="16"] .ticket-teams,.sheet[data-per-page="16"] .ticket-num,.sheet[data-per-page="16"] .ticket-name,.sheet[data-per-page="16"] .paper-foot{font-size:4px}.sheet[data-per-page="16"] .ticket-picks{gap:1px}.sheet[data-per-page="16"] .box{width:4px;height:4px;font-size:3px}
-.selected-note .warn{color:var(--accent)}.actions{display:flex;justify-content:flex-end;gap:14px;padding:17px 0 0}.btn{border-radius:0;padding:9px 0;font-size:12px;font-weight:600;cursor:pointer;transition:color 150ms ease-out,background 150ms ease-out,border-color 150ms ease-out}.btn-quiet{background:transparent;color:var(--muted);border:0;border-bottom:1px solid var(--line)}.btn-quiet:hover{color:var(--ink);border-color:var(--ink)}.btn-print{background:var(--accent);color:#f4eee5;border:1px solid var(--accent);padding:10px 15px}.btn-print:hover{background:#823b29;border-color:#823b29}.btn-print:disabled{opacity:.42;cursor:not-allowed}.info{margin:14px 0 0;color:#aaa69b;font-size:11px;line-height:1.55;max-width:58ch}
-#printArea{display:none}
-@media(max-width:850px){.shell{padding:25px 24px 48px}.mast{margin-bottom:38px}.layout{grid-template-columns:minmax(0,1fr);gap:38px}.print-panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}.print-head,.controls{grid-column:1}.preview-top{grid-column:2;grid-row:1;margin-top:18px}.preview-viewport{grid-column:2;grid-row:2}.actions,.info{grid-column:1/-1}.title-row h1{font-size:44px}}
-@media(max-width:560px){body{font-size:15px}.title-row p{max-width:100%;overflow-wrap:break-word}.preview-top{gap:8px;flex-wrap:wrap}.actions{flex-wrap:wrap}.info{color:var(--muted)}.shell{padding:18px 18px 42px}.mast{margin-bottom:32px;padding-bottom:13px}.role{font-size:9px}.title-row{grid-template-columns:1fr;gap:20px;margin-bottom:29px}.title-row h1{font-size:40px}.title-row p{font-size:14px}.round{display:block;max-width:220px}.panel-head{align-items:flex-start;padding:15px 0}.panel-head h2,.print-head h2{font-size:20px}.panel-tools{gap:8px;flex-direction:column;align-items:flex-end}.auto-btn{font-size:10px}.match{grid-template-columns:25px minmax(0,1fr) 43px 27px;gap:7px;min-height:57px}.teams{font-size:12px}.selected-note{font-size:9px}.available summary{align-items:flex-start;flex-wrap:wrap}.available summary span{width:100%;margin-left:0}.pool-tools{gap:6px}.pool-tools select,.pool-tools input{font-size:11px}.print-panel{display:block}.preview-top{margin-top:0}.preview-viewport{width:250px}.controls{gap:12px;padding-left:0;padding-right:0}.actions{justify-content:space-between;gap:10px}.btn{font-size:11px}.btn-print{padding:10px 12px}.bonusline{padding:11px 14px}}
-@media(max-width:360px){.shell{padding-left:13px;padding-right:13px}.match{grid-template-columns:21px minmax(0,1fr) 39px 25px;gap:5px}.teams{font-size:11px}.controls{grid-template-columns:1fr}.preview-viewport{width:min(250px,100%)}.panel-tools{gap:5px}.pill{font-size:9px}}
-@media print{@page{size:A4 portrait;margin:8mm}body{background:white!important}.shell,.toast{display:none!important}#printArea{display:block!important}.print-sheet{width:194mm;height:281mm;page-break-after:always;break-after:page;display:grid;gap:4mm;overflow:hidden}.print-sheet:last-child{page-break-after:auto;break-after:auto}.print-sheet[data-per-page="1"]{grid-template-columns:1fr;grid-template-rows:1fr}.print-sheet[data-per-page="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.print-sheet[data-per-page="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.print-sheet[data-per-page="8"]{grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr)}.print-sheet[data-per-page="16"]{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}.print-ticket{border:1px solid #222;padding:4mm;min-height:0;display:flex;flex-direction:column;overflow:hidden;color:#111;background:#fff;font-family:Arial,sans-serif}.print-ticket-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.4px solid #111;padding-bottom:2mm;margin-bottom:1.5mm}.print-ticket-title{font-size:11pt;font-weight:bold;letter-spacing:.7pt}.print-ticket-date{font-size:8pt;margin-top:1mm}.print-ticket-no{font-size:10pt;font-weight:bold;border:1px solid #111;padding:1.5mm 2mm}.print-ticket-name{font-size:8pt;margin-bottom:1.5mm}.print-row{display:grid;grid-template-columns:8mm minmax(0,1fr) 25mm 21mm;align-items:center;gap:1mm;flex:1;min-height:0;border-bottom:.25mm solid #d7d7d7;font-size:8pt}.print-row:last-child{border:0}.print-ordinal{color:#555;font-size:7pt}.print-fixture{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.print-league{font-size:6pt;color:#666;text-transform:uppercase;letter-spacing:.3pt;margin-bottom:.3mm}.print-picks{display:flex;gap:1.4mm;justify-content:flex-end}.print-box{width:4mm;height:4mm;border:.3mm solid #333;display:inline-grid;place-items:center;font-size:5pt}.print-score{font-size:7pt;text-align:right;white-space:nowrap}.print-star{font-size:9pt;color:#222;margin-right:.5mm}.print-foot{margin-top:auto;padding-top:1.2mm;border-top:.25mm solid #bbb;text-align:center;font-size:6pt;color:#444}.print-sheet[data-per-page="8"] .print-ticket{padding:2mm}.print-sheet[data-per-page="8"] .print-ticket-title{font-size:7pt}.print-sheet[data-per-page="8"] .print-ticket-date,.print-sheet[data-per-page="8"] .print-ticket-name,.print-sheet[data-per-page="8"] .print-foot{font-size:5pt}.print-sheet[data-per-page="8"] .print-row{grid-template-columns:5mm minmax(0,1fr) 17mm 15mm;gap:.5mm;font-size:6pt}.print-sheet[data-per-page="8"] .print-ordinal,.print-sheet[data-per-page="8"] .print-league{font-size:4.5pt}.print-sheet[data-per-page="8"] .print-box{width:3.3mm;height:3.3mm;font-size:4pt}.print-sheet[data-per-page="8"] .print-score{font-size:5pt}.print-sheet[data-per-page="16"] .print-ticket{padding:1.3mm}.print-sheet[data-per-page="16"] .print-ticket-head{padding-bottom:.6mm;margin-bottom:.6mm}.print-sheet[data-per-page="16"] .print-ticket-title{font-size:5.5pt;letter-spacing:0}.print-sheet[data-per-page="16"] .print-ticket-date,.print-sheet[data-per-page="16"] .print-ticket-name,.print-sheet[data-per-page="16"] .print-foot{font-size:4pt}.print-sheet[data-per-page="16"] .print-ticket-no{font-size:5pt;padding:.5mm}.print-sheet[data-per-page="16"] .print-row{grid-template-columns:3.5mm minmax(0,1fr) 10mm 11mm;gap:.3mm;font-size:4.3pt}.print-sheet[data-per-page="16"] .print-ordinal,.print-sheet[data-per-page="16"] .print-league{font-size:3.7pt}.print-sheet[data-per-page="16"] .print-picks{gap:.4mm}.print-sheet[data-per-page="16"] .print-box{width:2.5mm;height:2.5mm;font-size:3.5pt}.print-sheet[data-per-page="16"] .print-score{font-size:4pt}.print-sheet[data-per-page="16"] .print-star{font-size:5pt}}
-    .back-link{color:var(--accent);text-decoration:none;font:10px var(--mono);letter-spacing:.04em;border-bottom:1px solid var(--accent);padding-bottom:4px}.back-link:hover{color:var(--ink);border-color:var(--ink)}
-    .manual-form{padding:14px 0;border-bottom:1px solid var(--line)}.manual-title{font:12px var(--mono);color:var(--ink);margin-bottom:9px}.manual-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.manual-fields input{width:100%;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);outline:none;padding:8px 4px;font:12px "Segoe UI",Arial,sans-serif}.manual-fields input:focus{border-color:var(--accent)}.manual-fields input::placeholder{color:var(--subtle)}.manual-submit{grid-column:1/-1;justify-self:start;border:0;border-bottom:1px solid var(--accent);background:transparent;color:var(--accent);padding:7px 0;font:600 11px "Segoe UI",Arial,sans-serif;cursor:pointer}.manual-submit:hover{color:var(--ink);border-color:var(--ink)}.manual-message{display:block;min-height:16px;margin-top:7px;color:var(--subtle);font:10px var(--mono)}.manual-message.error{color:var(--accent)}
+    .title-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:32px;margin-bottom:26px}
+    .round-box{border-left:1px solid var(--accent);padding:2px 0 2px 16px;min-width:230px}
+    .round-box .label{margin-bottom:6px}.round-box strong{display:block;font:22px/1.25 var(--serif);margin-bottom:8px}
+    .round-box .input{max-width:200px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,.65fr);gap:clamp(28px,4.5vw,64px);align-items:start}
+    .panel{border-top:1px solid var(--ink)}
+    .panel-head{padding:16px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .panel-head h2{font:24px/1.15 var(--serif);margin:0}.panel-head p{font-size:13px;color:var(--muted);margin:6px 0 0;max-width:56ch}
+    .panel-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .match{min-height:60px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:30px minmax(0,1fr) auto 34px;align-items:center;gap:12px;padding:4px 0}
+    .ordinal{color:var(--subtle);font:12px var(--mono)}
+    .league{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--subtle)}
+    .teams{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.teams .dash{color:var(--subtle);font-weight:400;padding:0 6px}
+    .kickoff{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+    .icon-btn{width:34px;height:34px;border:1px solid var(--line-strong);background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;border-radius:2px}
+    .icon-btn:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}.icon-btn:disabled{opacity:.3;cursor:not-allowed}
+    .icon-btn.add{color:var(--accent)}
+    .selected-note{padding:12px 0;color:var(--muted);font:12px var(--mono);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.selected-note strong{color:var(--accent);font-weight:500}.selected-note .warn{color:var(--red)}
+    .pool{border-top:1px solid var(--line);margin-top:8px}
+    .pool summary{list-style:none;padding:15px 0;cursor:pointer;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}.pool summary::-webkit-details-marker{display:none}
+    .pool summary:after{content:'＋';color:var(--accent)}.pool[open] summary:after{content:'−'}.pool summary span{color:var(--muted);font-weight:400;font-size:13px;margin-left:auto}
+    .pool-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+    .pool-list .match{grid-template-columns:minmax(0,1fr) auto 34px}
+    .pool-empty{padding:16px 0;color:var(--muted);font-size:13px}
+    .manual{margin-top:18px;padding:16px;border:1px solid var(--line);background:var(--panel)}
+    .manual h3{font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+    .manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.manual-grid .wide{grid-column:1/-1}
+    .form-msg{min-height:18px;margin-top:8px;font-size:13px;color:var(--muted)}.form-msg.error{color:var(--red)}.form-msg.ok{color:var(--green)}
+    .print-head{padding:16px 0 10px}.print-head h2{font:24px/1.15 var(--serif);margin:0}.print-head p{font-size:13px;color:var(--muted);margin:6px 0 0}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 0 14px}
+    .copies{font:28px/1.1 var(--serif);min-height:40px;display:flex;align-items:center}.copies-link{font-size:12px;color:var(--accent)}
+    .check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin:0 0 14px;cursor:pointer}.check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px}
+    .preview-top{margin:4px 0 10px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font:11px var(--mono)}
+    .preview-nav{display:flex;align-items:center;gap:8px}
+    .preview-frame{margin:0 auto;width:300px;height:calc(300px * 297 / 210);background:#2e2d29;padding:8px;overflow:hidden}
+    .preview-frame .paper{transform-origin:top left;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+    .actions{display:flex;justify-content:flex-end;gap:12px;padding:16px 0 0;flex-wrap:wrap}
+    .info{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+    /* Foglio A4: identico in anteprima e in stampa */
+    .paper{width:210mm;height:297mm;padding:8mm;background:#fff;color:#111;display:grid;gap:4mm;font-family:Arial,Helvetica,sans-serif}
+    .paper[data-per-page="1"]{grid-template:1fr/1fr}.paper[data-per-page="2"]{grid-template:repeat(2,1fr)/1fr}.paper[data-per-page="4"]{grid-template:repeat(2,1fr)/repeat(2,1fr)}.paper[data-per-page="8"]{grid-template:repeat(4,1fr)/repeat(2,1fr);gap:3mm}
+    .t{border:.35mm solid #222;padding:4mm;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+    .t-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3mm;align-items:start;border-bottom:.4mm solid #111;padding-bottom:2mm;margin-bottom:1.5mm}
+    .t-title{font-size:12pt;font-weight:700;letter-spacing:.4pt}.t-date{font-size:8.5pt;margin-top:.8mm}
+    .t-no{font-size:11pt;font-weight:700;border:.35mm solid #111;padding:1.2mm 2mm;white-space:nowrap}
+    .t-qr{width:20mm;height:20mm}.t-qr svg{display:block;width:100%;height:100%}
+    .t-name{font-size:9pt;margin:0 0 1.5mm}.t-name b{font-weight:400;border-bottom:.3mm solid #444;display:inline-block;min-width:60%;padding:0 1mm}
+    .t-row{display:grid;grid-template-columns:6mm minmax(0,1fr) 13mm 19mm 19mm;align-items:center;gap:1.5mm;flex:1;min-height:0;border-bottom:.2mm solid #ccc;font-size:9pt}
+    .t-row:last-of-type{border-bottom:0}
+    .t-n{color:#555;font-size:7.5pt}.t-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t-l{color:#666;font-size:6.5pt;text-transform:uppercase;letter-spacing:.2pt;margin-right:1mm}
+    .t-k{font-size:7.5pt;color:#444;text-align:right;white-space:nowrap}
+    .t-p{display:flex;gap:1.3mm;justify-content:flex-end}.t-b{width:4.6mm;height:4.6mm;border:.3mm solid #222;display:inline-grid;place-items:center;font-size:6.5pt}
+    .t-s{font-size:8pt;text-align:right;white-space:nowrap}.t-s span{font-size:10pt}
+    .t-foot{margin-top:1.5mm;padding-top:1.2mm;border-top:.25mm solid #999;text-align:center;font-size:6.8pt;color:#333}
+    .paper[data-per-page="1"] .t{padding:7mm}.paper[data-per-page="1"] .t-title{font-size:18pt}.paper[data-per-page="1"] .t-row{font-size:12pt;grid-template-columns:8mm minmax(0,1fr) 18mm 26mm 24mm}.paper[data-per-page="1"] .t-b{width:6.5mm;height:6.5mm;font-size:8pt}.paper[data-per-page="1"] .t-qr{width:28mm;height:28mm}.paper[data-per-page="1"] .t-l{font-size:8pt}.paper[data-per-page="1"] .t-name{font-size:12pt}.paper[data-per-page="1"] .t-foot{font-size:9pt}
+    .paper[data-per-page="4"] .t{padding:3mm}.paper[data-per-page="4"] .t-title{font-size:9.5pt}.paper[data-per-page="4"] .t-date{font-size:7pt}.paper[data-per-page="4"] .t-no{font-size:9pt;padding:.8mm 1.5mm}.paper[data-per-page="4"] .t-qr{width:15mm;height:15mm}.paper[data-per-page="4"] .t-row{grid-template-columns:4mm minmax(0,1fr) 9mm 15mm 13mm;gap:1mm;font-size:7.3pt}.paper[data-per-page="4"] .t-l{display:none}.paper[data-per-page="4"] .t-k,.paper[data-per-page="4"] .t-n{font-size:6pt}.paper[data-per-page="4"] .t-b{width:3.8mm;height:3.8mm;font-size:5.5pt}.paper[data-per-page="4"] .t-s{font-size:6.5pt}.paper[data-per-page="4"] .t-s span{font-size:8pt}.paper[data-per-page="4"] .t-name{font-size:7.5pt}.paper[data-per-page="4"] .t-foot{font-size:5.6pt}
+    .paper[data-per-page="8"] .t{padding:2mm 2.5mm}.paper[data-per-page="8"] .t-head{padding-bottom:1mm;margin-bottom:.8mm;gap:2mm}.paper[data-per-page="8"] .t-title{font-size:8pt}.paper[data-per-page="8"] .t-date{font-size:6pt;margin-top:.3mm}.paper[data-per-page="8"] .t-no{font-size:7.5pt;padding:.5mm 1mm}.paper[data-per-page="8"] .t-qr{width:10mm;height:10mm}.paper[data-per-page="8"] .t-name{font-size:6.5pt;margin-bottom:.6mm}.paper[data-per-page="8"] .t-row{grid-template-columns:3.5mm minmax(0,1fr) 8mm 12.5mm 11mm;gap:.8mm;font-size:6.3pt;border-bottom-width:.15mm}.paper[data-per-page="8"] .t-l{display:none}.paper[data-per-page="8"] .t-k,.paper[data-per-page="8"] .t-n{font-size:5.3pt}.paper[data-per-page="8"] .t-b{width:3.2mm;height:3.2mm;font-size:4.8pt}.paper[data-per-page="8"] .t-p{gap:.8mm}.paper[data-per-page="8"] .t-s{font-size:5.5pt}.paper[data-per-page="8"] .t-s span{font-size:7pt}.paper[data-per-page="8"] .t-foot{display:none}
+    #printArea{display:none}
+    @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:700px){.title-row{grid-template-columns:1fr;gap:18px}.round-box{min-width:0}.match{grid-template-columns:24px minmax(0,1fr) auto 34px;gap:8px}.teams{font-size:14px}.pool-tools,.manual-grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.preview-frame{width:260px;height:calc(260px * 297 / 210)}.actions{justify-content:stretch}.actions .btn{flex:1}}
+    @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important}.shell,.toast,.modal-backdrop{display:none!important}#printArea{display:block!important}#printArea .paper{break-after:page;page-break-after:always}#printArea .paper:last-child{break-after:auto;page-break-after:auto}}
   </style>
 </head>
 <body>
   <main class="shell">
-    <header class="mast"><div class="brand"><div class="mark">⚽</div><div class="brandname">TOTO BAR<small>GESTIONE INTERNA</small></div></div><div style="display:flex;align-items:center;gap:16px"><a class="back-link" href="partecipanti.html">PARTECIPANTI E CLASSIFICA →</a><div class="role">Area barista</div></div></header>
-    <section class="title-row"><div><div class="eyebrow">Giornata in preparazione</div><h1>La schedina della settimana</h1><p>Scegli le 14 partite, imposta le copie e stampa i fogli per il bar.</p></div><div class="round">Prossima domenica<strong id="roundDateLabel">20 dicembre 2026</strong></div></section>
+    <header class="mast">
+      <a class="brand" href="index.html"><div class="mark" aria-hidden="true">⚽</div><div class="brandname">TOTO BAR<small>GESTIONE INTERNA</small></div></a>
+      <div class="mast-right">
+        <nav class="nav" aria-label="Sezioni"><a href="index.html" aria-current="page">Schedina</a><a href="partecipanti.html">Classifica</a><a href="giocatori.html">Giocatori</a></nav>
+        <span class="save-state" id="saveState" data-kind="ok">Pronto</span>
+      </div>
+    </header>
+
+    <section class="title-row">
+      <div><div class="eyebrow" id="roundEyebrow">Giornata in preparazione</div><h1 class="title">La schedina della settimana</h1><p class="lead">Scegli le 14 partite tra quelle reali del fine settimana e stampa una schedina per ogni giocatore.</p></div>
+      <div class="round-box"><span class="label" id="roundLabel">Giornata</span><strong id="roundDateLabel">—</strong><label class="sr-only" for="roundDate">Domenica di gioco</label><input class="input" id="roundDate" type="date"></div>
+    </section>
+
+    <div id="notices"></div>
+
     <div class="layout">
-      <section class="panel">
-        <div class="panel-head"><div class="panel-title"><h2>Le 14 partite</h2><p>Prima Serie A, poi Serie B; squadre più note favorite e due incontri esteri di nicchia. Puoi modificare la selezione.</p></div><div class="panel-tools"><span class="pill" id="selectionCount">14 / 14</span><button class="auto-btn" id="autoGenerate">Proponi 14 partite</button></div></div>
-        <div class="matches" id="matchList"></div>
-        <div class="selected-note"><span id="selectionMessage">14 incontri selezionati</span><strong id="mixCount">Composizione automatica</strong></div>
-        <details class="available" id="availableDetails"><summary>Modifica la selezione <span>aggiungi o sostituisci partite</span></summary><form class="manual-form" id="manualForm"><div class="manual-title">Partita mancante? Inseriscila qui</div><div class="manual-fields"><input id="manualHome" name="home" maxlength="80" placeholder="Squadra in casa" aria-label="Squadra in casa" required><input id="manualAway" name="away" maxlength="80" placeholder="Squadra in trasferta" aria-label="Squadra in trasferta" required><input id="manualLeague" name="league" maxlength="60" placeholder="Campionato (facoltativo)" aria-label="Campionato facoltativo"><input id="manualTime" name="time" type="time" aria-label="Orario facoltativo"></div><button class="manual-submit" type="submit">Aggiungi partita manuale +</button><span class="manual-message" id="manualMessage" role="status"></span></form><div class="pool-tools"><select id="leagueFilter" aria-label="Filtra per campionato"><option value="">Tutti i campionati</option></select><input id="matchSearch" type="search" placeholder="Squadra o campionato" aria-label="Squadra o campionato"></div><div class="available-list" id="availableList"></div></details>
-      </section>
-      <section class="panel print-panel">
-        <div class="print-head"><h2>Copie e stampa</h2><p>Prepara una copia numerata per ciascun partecipante. Il bonus si indica sul foglio.</p></div>
-        <div class="controls">
-          <div class="control"><label for="copyCount">Numero partecipanti</label><input id="copyCount" type="number" min="1" max="200" value="32"></div>
-          <div class="control"><label for="perPage">Schedine per pagina</label><select id="perPage"><option value="1">1 per pagina</option><option value="2" selected>2 per pagina</option><option value="4">4 per pagina</option><option value="8">8 per pagina</option><option value="16">16 per pagina</option></select></div>
+      <section class="panel" aria-labelledby="matchesTitle">
+        <div class="panel-head">
+          <div><h2 id="matchesTitle">Le 14 partite</h2><p>Partite reali di sabato e domenica. Proposta automatica: prima Serie A e Serie B, squadre più note e due incontri esteri di nicchia.</p></div>
+          <div class="panel-tools"><span class="pill" id="selectionCount">0 / 14</span><button class="btn btn-small" id="autoGenerate" type="button">Proponi 14 partite</button></div>
         </div>
-        <div class="preview-top"><span>ANTEPRIMA · A4</span><div class="preview-nav"><button class="navbtn" id="prevPage" aria-label="Pagina precedente">‹</button><span id="pageLabel">Pagina 1 di 8</span><button class="navbtn" id="nextPage" aria-label="Pagina successiva">›</button></div></div>
-        <div class="preview-viewport"><div class="sheet" id="previewSheet"></div></div>
-        <div class="actions"><button class="btn btn-quiet" id="updatePreview">Ricalcola anteprima</button><button class="btn btn-print" id="printBtn">Stampa schedine</button></div>
-        <div class="info">Sulla stampa, segna 1, X o 2 per ogni incontro. Scegli un solo bonus e scrivi il risultato esatto.</div>
+        <div id="matchList"></div>
+        <div class="selected-note"><span id="selectionMessage"></span><strong id="mixCount"></strong></div>
+        <details class="pool" id="poolDetails">
+          <summary>Aggiungi o sostituisci partite <span id="poolSummary">elenco partite reali</span></summary>
+          <div class="pool-tools">
+            <select class="select" id="leagueFilter" aria-label="Filtra per campionato"><option value="">Tutti i campionati</option></select>
+            <input class="input" id="matchSearch" type="search" placeholder="Cerca squadra" aria-label="Cerca squadra">
+          </div>
+          <div class="pool-list" id="availableList"></div>
+          <form class="manual" id="manualForm" novalidate>
+            <h3>Partita mancante? Inseriscila a mano</h3>
+            <div class="manual-grid">
+              <div class="field"><label for="manualHome">Squadra in casa</label><input class="input" id="manualHome" maxlength="60" autocomplete="off"></div>
+              <div class="field"><label for="manualAway">Squadra in trasferta</label><input class="input" id="manualAway" maxlength="60" autocomplete="off"></div>
+              <div class="field"><label for="manualLeague">Campionato</label><input class="input" id="manualLeague" maxlength="40" placeholder="Facoltativo"></div>
+              <div class="field"><label for="manualTime">Giorno e ora</label><input class="input" id="manualTime" type="datetime-local"></div>
+            </div>
+            <div class="modal-actions"><button class="btn" type="submit">Aggiungi partita</button></div>
+            <div class="form-msg" id="manualMessage" role="status"></div>
+          </form>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="printTitle">
+        <div class="print-head"><h2 id="printTitle">Copie e stampa</h2><p>Una schedina per ogni giocatore, con numero, nome e codice QR: il telefono lo legge dalla foto e sa subito di chi è.</p></div>
+        <div class="controls">
+          <div class="field"><span class="label">Schedine da stampare</span><div class="copies" id="copyCount">0</div><a class="copies-link" href="giocatori.html">una per ogni giocatore · gestisci</a></div>
+          <div class="field"><label for="perPage">Schedine per foglio</label><select class="select" id="perPage"><option value="1">1 per foglio</option><option value="2" selected>2 per foglio</option><option value="4">4 per foglio</option><option value="8">8 per foglio (piccole)</option></select></div>
+        </div>
+        <div class="preview-top"><span>ANTEPRIMA · A4</span><div class="preview-nav"><button class="icon-btn" id="prevPage" type="button" aria-label="Foglio precedente">‹</button><span id="pageLabel">Foglio 1 di 1</span><button class="icon-btn" id="nextPage" type="button" aria-label="Foglio successivo">›</button></div></div>
+        <div class="preview-frame" id="previewFrame"></div>
+        <div class="actions"><button class="btn btn-primary" id="printBtn" type="button">Stampa schedine</button></div>
+        <p class="info" id="printInfo">Il cliente segna 1, X o 2 su ogni riga, sceglie una sola partita bonus (☆) e scrive il risultato esatto.</p>
       </section>
     </div>
   </main>
   <div id="printArea" aria-hidden="true"></div>
+
+  <script src="qrcodegen.js"></script>
+  <script src="app.js"></script>
   <script>
-    const allFixtures=[
-      {time:'12:30',league:'Serie A',home:'Fiorentina',away:'Bologna'},
-      {time:'15:00',league:'Serie A',home:'Torino',away:'Cagliari'},
-      {time:'15:00',league:'Serie A',home:'Venezia',away:'Monza'},
-      {time:'18:00',league:'Serie A',home:'Genoa',away:'Udinese'},
-      {time:'20:45',league:'Serie A',home:'Atalanta',away:'Napoli'},
-      {time:'15:00',league:'Premier League',home:'Brighton',away:'Ipswich'},
-      {time:'15:00',league:'Premier League',home:'Nottingham Forest',away:'Everton'},
-      {time:'15:00',league:'Premier League',home:'Sunderland',away:'Crystal Palace'},
-      {time:'17:30',league:'Premier League',home:'Arsenal',away:'Manchester United'},
-      {time:'14:00',league:'La Liga',home:'Rayo Vallecano',away:'Málaga'},
-      {time:'16:15',league:'La Liga',home:'Celta Vigo',away:'Atlético Madrid'},
-      {time:'18:30',league:'La Liga',home:'Alavés',away:'Elche'},
-      {time:'18:30',league:'La Liga',home:'Getafe',away:'Levante'},
-      {time:'21:00',league:'La Liga',home:'Deportivo La Coruña',away:'Real Madrid'},
-      {time:'15:30',league:'Bundesliga',home:'Freiburg',away:'Stuttgart'},
-      {time:'17:30',league:'Bundesliga',home:'Union Berlin',away:'Hoffenheim'},
-      {time:'19:30',league:'Bundesliga',home:'Schalke 04',away:'Borussia Mönchengladbach'},
-      {time:'16:30',league:'Primeira Liga',home:'Nacional',away:'Moreirense'},
-      {time:'17:00',league:'Primeira Liga',home:'Rio Ave',away:'Benfica'},
-      {time:'17:00',league:'Primeira Liga',home:'Sporting CP',away:'Estoril'},
-      {time:'17:00',league:'Primeira Liga',home:'Famalicão',away:'Porto'},
-      {time:'17:00',league:'Primeira Liga',home:'Braga',away:'Académico Viseu'},
-      {time:'19:00',league:'Primeira Liga',home:'Estrela',away:'Marítimo'},
-      {time:'21:30',league:'Primeira Liga',home:'Santa Clara',away:'Vitória SC'},
-      {time:'12:15',league:'Eredivisie',home:'NEC Nijmegen',away:'ADO Den Haag'},
-      {time:'14:30',league:'Eredivisie',home:'Feyenoord',away:'Twente'},
-      {time:'14:30',league:'Eredivisie',home:'Cambuur',away:'Groningen'},
-      {time:'16:45',league:'Eredivisie',home:'Go Ahead Eagles',away:'Ajax'},
-      {time:'20:00',league:'Eredivisie',home:'PSV Eindhoven',away:'PEC Zwolle'},
-      {time:'11:30',league:'Süper Lig',home:'Gençlerbirliği',away:'Çorum FK'},
-      {time:'14:00',league:'Süper Lig',home:'Samsunspor',away:'Gaziantep FK'},
-      {time:'17:00',league:'Süper Lig',home:'Beşiktaş',away:'Rizespor'},
-      {time:'14:00',league:'Segunda División',home:'Albacete',away:'Mallorca'},
-      {time:'16:15',league:'Segunda División',home:'Tenerife',away:'Oviedo'},
-      {time:'18:30',league:'Segunda División',home:'Sporting Gijón',away:'Leganés'},
-      {time:'18:30',league:'Segunda División',home:'FC Andorra',away:'Cádiz'},
-      {time:'21:00',league:'Segunda División',home:'Castellón',away:'Granada'},
-      {time:'15:00',league:'Serie B',home:'Catanzaro',away:'Arezzo'},
-      {time:'17:15',league:'Serie B',home:'Palermo',away:'Virtus Entella'},
-      {time:'13:30',league:'2. Bundesliga',home:'Darmstadt 98',away:'Greuther Fürth'}
-    ];
-    const italianLeagues=['Serie A','Serie B'];
-    const coreForeignLeagues=['Premier League','La Liga'];
-    const foreignLeagues=['Premier League','La Liga','Bundesliga','Primeira Liga','Eredivisie','Süper Lig'];
-    const leagueWeight={'Premier League':1.25,'La Liga':1.2,'Bundesliga':1.05,'Primeira Liga':.95,'Eredivisie':.95,'Süper Lig':.8};
-    const teamWeight={'Real Madrid':12,'Manchester United':11,'Arsenal':11,'Atlético Madrid':10,'Benfica':10,'Porto':10,'Sporting CP':10,'Feyenoord':9,'PSV Eindhoven':10,'Ajax':10,'Besiktas':8,'Beşiktaş':8,'Napoli':9,'Atalanta':7,'Bologna':6,'Fiorentina':6,'Palermo':8,'Schalke 04':6,'Borussia Mönchengladbach':6,'Stuttgart':6,'Málaga':4,'Celta Vigo':5,'Everton':5,'Nottingham Forest':5,'Crystal Palace':4,'Brighton':4,'Cagliari':4,'Torino':5,'Genoa':4,'Udinese':4,'Venezia':3,'Monza':3,'Cittadella':6,'Union Brescia':5,'Pro Vercelli':4,'AlbinoLeffe':3,'Lecco':4,'Treviso':3,'Carpi':3,'Bayern Munich':12};
-    let selectedIds=[],customFixtures=[];
-    const matchList=document.querySelector('#matchList'),availableList=document.querySelector('#availableList'),leagueFilter=document.querySelector('#leagueFilter'),matchSearch=document.querySelector('#matchSearch');
-    const copyInput=document.querySelector('#copyCount'),perPage=document.querySelector('#perPage'),preview=document.querySelector('#previewSheet'),printArea=document.querySelector('#printArea');let previewPage=0;
-    const manualForm=document.querySelector('#manualForm'),manualMessage=document.querySelector('#manualMessage');
-    const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const fixtureKey=f=>[f.time||'',f.league||'',f.home||'',f.away||''].map(s=>String(s).trim().toLocaleLowerCase('it')).join('|');
-    function registerLeague(league){if(!league||!leagueFilter||[...leagueFilter.options].some(o=>o.value===league))return;const o=document.createElement('option');o.value=league;o.textContent=league;leagueFilter.appendChild(o)}
-    function addFixtureToCatalog(f,custom=true){const id=allFixtures.findIndex(x=>fixtureKey(x)===fixtureKey(f));if(id>=0){if(custom&&!customFixtures.some(x=>fixtureKey(x)===fixtureKey(f)))customFixtures.push(allFixtures[id]);return id}const fixture={time:String(f.time||'--:--'),league:String(f.league||'Partita inserita a mano').trim(),home:String(f.home||'').trim(),away:String(f.away||'').trim(),manual:custom};allFixtures.push(fixture);if(custom)customFixtures.push(fixture);registerLeague(fixture.league);return allFixtures.length-1}
-    function restoreFixtureState(saved){if(!saved||typeof saved!=='object')return false;if(Array.isArray(saved.customFixtures)){customFixtures=[];saved.customFixtures.forEach(f=>{if(f&&f.home&&f.away)addFixtureToCatalog(f,true)})}if(Array.isArray(saved.fixtures)&&saved.fixtures.length<=14){const ids=saved.fixtures.map(f=>f&&f.home&&f.away?addFixtureToCatalog(f,Boolean(f.manual)):-1);if(ids.every(id=>id>=0)){selectedIds=ids;return true}}if(Array.isArray(saved.fixtureIds)&&saved.fixtureIds.length<=14&&saved.fixtureIds.every(id=>Number.isInteger(id)&&id>=0&&id<allFixtures.length)){selectedIds=[...saved.fixtureIds];return true}return false}
-    const popularity=f=>Number(teamWeight[f.home]||1)+Number(teamWeight[f.away]||1);
-    function sortByTime(ids){return ids.sort((a,b)=>allFixtures[a].time.localeCompare(allFixtures[b].time)||allFixtures[a].league.localeCompare(allFixtures[b].league))}
-    function weightedPick(candidates,weightFn){if(!candidates.length)return null;const weights=candidates.map(weightFn),total=weights.reduce((a,b)=>a+b,0);let r=Math.random()*total;for(let i=0;i<candidates.length;i++){r-=weights[i];if(r<=0)return candidates[i]}return candidates[candidates.length-1]}
-    function randomProminent(candidates){return weightedPick(candidates,x=>Math.pow(1+popularity(x.f),2)*(leagueWeight[x.f.league]||1))}
-    function takeWeighted(candidates,count,weightFn){const pool=[...candidates],chosen=[];for(let i=0;i<count&&pool.length;i++){const pick=weightedPick(pool,weightFn);if(!pick)break;chosen.push(pick);pool.splice(pool.findIndex(x=>x.id===pick.id),1)}return chosen}
-    function buildAutoSelection(){const ids=[];let italianSlots=9;for(const league of italianLeagues){const candidates=allFixtures.map((f,id)=>({f,id})).filter(x=>x.f.league===league);const picks=takeWeighted(candidates,Math.min(italianSlots,candidates.length),x=>Math.pow(1+popularity(x.f),2)*(league==='Serie A'?1.25:1));ids.push(...picks.map(x=>x.id));italianSlots-=picks.length}const foreignSlots=14-ids.length,leagueCounts={};ids.forEach(id=>{const l=allFixtures[id].league;leagueCounts[l]=(leagueCounts[l]||0)+1});let abroad=[];for(const league of coreForeignLeagues){if(abroad.length>=foreignSlots)break;const pick=randomProminent(allFixtures.map((f,id)=>({f,id})).filter(x=>x.f.league===league&&!ids.includes(x.id)));if(pick){abroad.push(pick);ids.push(pick.id);leagueCounts[pick.f.league]=(leagueCounts[pick.f.league]||0)+1}}const nicheLeagues=['Primeira Liga','Eredivisie','Süper Lig'];const nicheCount=Math.min(2,foreignSlots-abroad.length);const niche=takeWeighted(allFixtures.map((f,id)=>({f,id})).filter(x=>nicheLeagues.includes(x.f.league)&&!ids.includes(x.id)),nicheCount,x=>1/(1+popularity(x.f)));abroad.push(...niche);ids.push(...niche.map(x=>x.id));niche.forEach(x=>{leagueCounts[x.f.league]=(leagueCounts[x.f.league]||0)+1});while(abroad.length<foreignSlots){const candidates=allFixtures.map((f,id)=>({f,id})).filter(x=>foreignLeagues.includes(x.f.league)&&!ids.includes(x.id)&&(leagueCounts[x.f.league]||0)<2);const pick=randomProminent(candidates);if(!pick)break;abroad.push(pick);ids.push(pick.id);leagueCounts[pick.f.league]=(leagueCounts[pick.f.league]||0)+1}return {ids:sortByTime(ids),nicheIds:niche.map(x=>x.id)}}
-    function persistFixtureState(){if(selectedIds.length>14)return;const state={fixtureIds:selectedIds,fixtures:selectedIds.map(id=>allFixtures[id]),customFixtures};try{localStorage.setItem('totobar-fixtures-v1',JSON.stringify(state))}catch{}fetch('/api/fixtures',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)}).catch(()=>{})}
-    function generateAutomatic(){const previous=selectedIds.slice().sort((a,b)=>a-b).join(',');let result=buildAutoSelection();for(let attempt=0;attempt<16&&result.ids.slice().sort((a,b)=>a-b).join(',')===previous;attempt++)result=buildAutoSelection();if(result.ids.slice().sort((a,b)=>a-b).join(',')===previous){const replacement=weightedPick(allFixtures.map((f,id)=>({f,id})).filter(x=>['Primeira Liga','Eredivisie','Süper Lig'].includes(x.f.league)&&!result.ids.includes(x.id)),x=>1/(1+popularity(x.f)));if(result.nicheIds.length&&replacement)result.ids[result.ids.indexOf(result.nicheIds[0])]=replacement.id;else{const slot=result.ids.findIndex(id=>foreignLeagues.includes(allFixtures[id].league));const counts={};result.ids.forEach(id=>{const l=allFixtures[id].league;if(foreignLeagues.includes(l))counts[l]=(counts[l]||0)+1});if(slot>=0){const old=allFixtures[result.ids[slot]].league;counts[old]--;const alternative=weightedPick(allFixtures.map((f,id)=>({f,id})).filter(x=>foreignLeagues.includes(x.f.league)&&!result.ids.includes(x.id)&&(counts[x.f.league]||0)<2),x=>Math.pow(1+popularity(x.f),2)*(leagueWeight[x.f.league]||1));if(alternative)result.ids[slot]=alternative.id}}}selectedIds=sortByTime(result.ids);persistFixtureState();renderAll()}
-    function renderSelected(){matchList.innerHTML='';selectedIds.forEach((id,index)=>{const f=allFixtures[id],home=escapeHtml(f.home),away=escapeHtml(f.away),league=escapeHtml(f.league),time=escapeHtml(f.time||'—'),row=document.createElement('div');row.className='match';row.innerHTML=`<div class="ordinal">${String(index+1).padStart(2,'0')}</div><div class="fixture"><div class="league">${league}</div><div class="teams">${home}<span class="dash">—</span>${away}</div></div><div class="kickoff">${time}</div><button class="remove-btn" type="button" title="Rimuovi dalla schedina" aria-label="Rimuovi ${home} - ${away}">×</button>`;row.querySelector('button').addEventListener('click',()=>{selectedIds=selectedIds.filter(x=>x!==id);renderAll()});matchList.appendChild(row)});const n=selectedIds.length;document.querySelector('#selectionCount').textContent=`${n} / 14`;const msg=document.querySelector('#selectionMessage');msg.textContent=n===14?'14 incontri selezionati':n<14?`Aggiungi ancora ${14-n} ${14-n===1?'partita':'partite'}`:'Selezione completa';msg.classList.toggle('warn',n!==14);document.querySelector('#mixCount').textContent=`${selectedIds.filter(id=>italianLeagues.includes(allFixtures[id].league)).length} italiane · ${selectedIds.filter(id=>!italianLeagues.includes(allFixtures[id].league)).length} estere`;document.querySelector('#printBtn').disabled=n!==14}
-    function renderAvailable(){availableList.innerHTML='';const q=matchSearch.value.trim().toLocaleLowerCase('it'),league=leagueFilter.value;const ids=allFixtures.map((f,id)=>id).filter(id=>!selectedIds.includes(id)).filter(id=>!league||allFixtures[id].league===league).filter(id=>{const f=allFixtures[id];return !q||`${f.home} ${f.away} ${f.league}`.toLocaleLowerCase('it').includes(q)});if(!ids.length){availableList.innerHTML='<div class="empty-pool">Nessun incontro trovato.</div>';return}ids.forEach(id=>{const f=allFixtures[id],home=escapeHtml(f.home),away=escapeHtml(f.away),league=escapeHtml(f.league),time=escapeHtml(f.time||'—'),row=document.createElement('div');row.className='match';row.innerHTML=`<div class="fixture"><div class="league">${league}</div><div class="teams">${home}<span class="dash">—</span>${away}</div></div><div class="kickoff">${time}</div><button class="add-btn" type="button" title="Aggiungi alla schedina" aria-label="Aggiungi ${home} - ${away}" ${selectedIds.length>=14?'disabled':''}>+</button>`;row.querySelector('button').addEventListener('click',()=>{if(selectedIds.length<14){selectedIds.push(id);persistFixtureState();renderAll()}});availableList.appendChild(row)})}
-    function renderAll(){persistFixtureState();renderSelected();renderAvailable();previewPage=0;renderPreview()}
-    [...new Set(allFixtures.map(f=>f.league))].sort().forEach(l=>{const o=document.createElement('option');o.value=l;o.textContent=l;leagueFilter.appendChild(o)});
-    document.querySelector('#autoGenerate').addEventListener('click',generateAutomatic);leagueFilter.addEventListener('change',renderAvailable);matchSearch.addEventListener('input',renderAvailable);
-    manualForm.addEventListener('submit',event=>{event.preventDefault();const home=document.querySelector('#manualHome').value.trim(),away=document.querySelector('#manualAway').value.trim(),league=document.querySelector('#manualLeague').value.trim()||'Partita manuale',time=document.querySelector('#manualTime').value||'--:--';manualMessage.classList.remove('error');if(!home||!away){manualMessage.textContent='Scrivi entrambe le squadre.';manualMessage.classList.add('error');return}if(home.toLocaleLowerCase('it')===away.toLocaleLowerCase('it')){manualMessage.textContent='Le due squadre devono essere diverse.';manualMessage.classList.add('error');return}const norm=s=>String(s||'').trim().toLocaleLowerCase('it'),duplicate=allFixtures.some(f=>(norm(f.home)===norm(home)&&norm(f.away)===norm(away))||(norm(f.home)===norm(away)&&norm(f.away)===norm(home)));if(duplicate){manualMessage.textContent='Questa partita è già nell’elenco. Cercala qui sotto.';manualMessage.classList.add('error');matchSearch.value=home;leagueFilter.value='';renderAvailable();return}const id=addFixtureToCatalog({home,away,league,time,manual:true});leagueFilter.value='';if(selectedIds.length<14){selectedIds.push(id);matchSearch.value='';manualMessage.textContent='Partita aggiunta alla schedina.'}else{matchSearch.value=home;manualMessage.textContent='Partita aggiunta all’elenco. Rimuovine una per poterla inserire.'}manualForm.reset();persistFixtureState();renderAll()});
-    async function initializeFixtures(){let restored=false;try{const response=await fetch('/api/fixtures');if(response.ok)restored=restoreFixtureState(await response.json())}catch{}if(!restored){try{restored=restoreFixtureState(JSON.parse(localStorage.getItem('totobar-fixtures-v1')||'{}'))}catch{}}if(!restored)selectedIds=sortByTime(buildAutoSelection().ids);renderAll();persistFixtureState()}
-    initializeFixtures();
-    function ticketMarkup(number,printMode){const title=printMode?'print-ticket':'ticket',fixtures=selectedIds.map(id=>allFixtures[id]);return `<article class="${title}"><header class="${printMode?'print-ticket-head':'ticket-head'}"><div><div class="${printMode?'print-ticket-title':'ticket-title'}">Toto Bar · Schedina</div><div class="${printMode?'print-ticket-date':'ticket-date'}">Domenica 20 dicembre 2026</div></div><div class="${printMode?'print-ticket-no':'ticket-no'}">N. ${String(number).padStart(3,'0')}</div></header><div class="${printMode?'print-ticket-name':'ticket-name'}">Nome: __________________________________</div>${fixtures.map((f,i)=>{const home=escapeHtml(f.home),away=escapeHtml(f.away),league=escapeHtml(f.league);return `<div class="${printMode?'print-row':'ticket-row'}"><span class="${printMode?'print-ordinal':'ticket-num'}">${String(i+1).padStart(2,'0')}</span><span class="${printMode?'print-fixture':'ticket-teams'}">${printMode?`<span class="print-league">${league} · </span>`:''}${home} – ${away}</span><span class="${printMode?'print-picks':'ticket-picks'}"><span class="${printMode?'print-box':'box'}">1</span><span class="${printMode?'print-box':'box'}">X</span><span class="${printMode?'print-box':'box'}">2</span></span><span class="${printMode?'print-score':'bonus-score'}"><span class="${printMode?'print-star':'bonus-star'}">☆</span> __:__</span></div>`}).join('')}<footer class="${printMode?'print-foot':'paper-foot'}">${printMode?'Segna una X per riga · Scegli un bonus e scrivi il risultato esatto':'Segna una X per riga · Scegli un bonus e scrivi il risultato'}</footer></article>`}
-    function copySettings(){const n=Math.max(1,Math.min(200,Number(copyInput.value)||1));copyInput.value=n;return {n,p:Number(perPage.value)}}
-    function renderPreview(){const {n,p}=copySettings();const pages=Math.ceil(n/p);previewPage=Math.max(0,Math.min(previewPage,pages-1));preview.dataset.perPage=p;const first=previewPage*p+1,last=Math.min(n,first+p-1);preview.innerHTML=selectedIds.length===14?Array.from({length:last-first+1},(_,i)=>ticketMarkup(first+i,false)).join(''):'<div class="ticket" style="grid-column:1/-1;display:grid;place-items:center;text-align:center;color:#6b756e;font-size:10px">Seleziona 14 incontri per vedere la schedina</div>';document.querySelector('#pageLabel').textContent=`Pagina ${previewPage+1} di ${pages}`;document.querySelector('#prevPage').disabled=previewPage===0;document.querySelector('#nextPage').disabled=previewPage===pages-1}
-    function buildPrint(){const {n,p}=copySettings();printArea.innerHTML='';for(let start=1;start<=n;start+=p){const sheet=document.createElement('section');sheet.className='print-sheet';sheet.dataset.perPage=p;const end=Math.min(n,start+p-1);sheet.innerHTML=Array.from({length:end-start+1},(_,i)=>ticketMarkup(start+i,true)).join('');printArea.appendChild(sheet)}}
-    copyInput.addEventListener('input',()=>{previewPage=0;renderPreview()});perPage.addEventListener('change',()=>{previewPage=0;renderPreview()});document.querySelector('#updatePreview').addEventListener('click',renderPreview);document.querySelector('#prevPage').addEventListener('click',()=>{previewPage--;renderPreview()});document.querySelector('#nextPage').addEventListener('click',()=>{previewPage++;renderPreview()});document.querySelector('#printBtn').addEventListener('click',()=>{if(selectedIds.length!==14)return;buildPrint();window.print()});
+  (function () {
+    'use strict';
+    const { esc, pad, $, $$ } = TB;
+    let state = TB.emptyState();
+    let round = null;          // giornata aperta che si sta preparando
+    let pool = [];             // partite reali disponibili
+    let poolStatus = { loading: false, errors: [], offline: false, date: null };
+    let previewPage = 0;
+    const saver = TB.createSaver(() => state, reloadAfterConflict);
+
+    const ticketsCount = r => Object.keys(r.tickets || {}).length;
+    const locked = () => !!round && ticketsCount(round) > 0;
+    const sameMatch = (a, b) => (a.eventId && b.eventId && a.eventId === b.eventId) || (a.home.toLowerCase() === b.home.toLowerCase() && a.away.toLowerCase() === b.away.toLowerCase());
+
+    function openRound() { return state.rounds.filter(r => r.status === 'open').sort((a, b) => b.date.localeCompare(a.date))[0] || null; }
+
+    function ensureRound() {
+      let r = openRound();
+      const today = TB.isoDate(new Date());
+      // Una giornata vecchia senza schedine viene spostata alla prossima domenica.
+      if (r && ticketsCount(r) === 0 && r.date < today) { r.date = TB.nextSunday(); r.id = uniqueId(r.date, r); r.fixtures = r.fixtures.filter(f => f.kickoff && TB.isoDate(new Date(f.kickoff)) >= today); }
+      if (!r) {
+        const lastClosed = state.rounds.filter(x => x.status === 'closed').map(x => x.date).sort().pop();
+        let date = TB.nextSunday();
+        if (lastClosed && date <= lastClosed) date = TB.nextSunday(TB.parseIso(TB.addDays(lastClosed, 1)));
+        r = { id: uniqueId(date), date, status: 'open', fixtures: [], tickets: {}, copies: null, perPage: 2, createdAt: new Date().toISOString() };
+        state.rounds.push(r);
+      }
+      state.rounds.sort((a, b) => a.date.localeCompare(b.date));
+      state.rounds.forEach((x, i) => { x.number = i + 1; });
+      state.currentRoundId = r.id;
+      return r;
+    }
+    function uniqueId(date, self) { let id = date, n = 2; while (state.rounds.some(r => r !== self && r.id === id)) id = `${date}-${n++}`; return id; }
+
+    function persist() { saver.schedule(); }
+
+    async function reloadAfterConflict() {
+      try { state = await TB.loadState(); round = ensureRound(); renderAll(); TB.toast('Dati aggiornati da un\'altra finestra.'); } catch {}
+    }
+
+    /* ---------- Partite reali ---------- */
+    async function loadPool(fresh = false) {
+      const dates = [TB.addDays(round.date, -1), round.date];
+      poolStatus = { loading: true, errors: [], offline: false, date: round.date };
+      renderNotices(); renderPool();
+      const jobs = [];
+      for (const league of TB.LEAGUES) for (const d of dates) jobs.push(TB.fetchLeague(league.code, TB.compact(d), fresh).then(r => ({ league, ...r })).catch(e => ({ league, error: e })));
+      const results = await Promise.all(jobs);
+      if (poolStatus.date !== round.date) return; // l'utente ha cambiato data nel frattempo
+      const seen = new Set(), list = [];
+      results.forEach(r => {
+        if (r.error) { if (!poolStatus.errors.includes(r.league.name)) poolStatus.errors.push(r.league.name); return; }
+        if (r.source === 'offline') poolStatus.offline = true;
+        r.events.forEach(e => { const day = e.kickoff ? TB.isoDate(new Date(e.kickoff)) : null; if (!seen.has(e.eventId) && dates.includes(day)) { seen.add(e.eventId); list.push(e); } });
+      });
+      list.sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)) || a.league.localeCompare(b.league));
+      pool = list;
+      poolStatus.loading = false;
+      // Aggiorna orari e rinvii delle partite gia' scelte.
+      let changed = false;
+      round.fixtures.forEach(f => { const e = f.eventId && pool.find(x => x.eventId === f.eventId); if (e) { if (e.kickoff !== f.kickoff) { f.kickoff = e.kickoff; changed = true; } const pp = e.state === 'postponed'; if (pp !== !!f.postponed) { f.postponed = pp; changed = true; } } });
+      if (!round.fixtures.length && !locked()) { proposeFixtures(); changed = true; }
+      if (changed) persist();
+      fillLeagueFilter();
+      renderAll();
+    }
+
+    const fromEvent = e => ({ key: 'e' + e.eventId, eventId: e.eventId, leagueCode: e.leagueCode, league: e.league, home: e.home, away: e.away, kickoff: e.kickoff, manual: false, postponed: e.state === 'postponed', result: null });
+
+    function popularity(e) { return (TB.TEAM_WEIGHT[e.home] || 1) + (TB.TEAM_WEIGHT[e.away] || 1); }
+    function weightedPick(items, weight) {
+      if (!items.length) return null;
+      const weights = items.map(weight), total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < items.length; i++) { r -= weights[i]; if (r <= 0) return items[i]; }
+      return items[items.length - 1];
+    }
+    function take(items, count, weight, chosen) {
+      const out = [];
+      let candidates = items.filter(x => !chosen.includes(x));
+      while (out.length < count && candidates.length) { const p = weightedPick(candidates, weight); out.push(p); chosen.push(p); candidates = candidates.filter(x => x !== p); }
+      return out;
+    }
+
+    function proposeFixtures() {
+      const now = Date.now();
+      const usable = pool.filter(e => e.state === 'scheduled' && (!e.kickoff || new Date(e.kickoff).getTime() > now + 15 * 60000));
+      const sundayBoost = e => (e.kickoff && TB.isoDate(new Date(e.kickoff)) === round.date ? 1.7 : 1);
+      const big = e => Math.pow(1 + popularity(e), 2) * (TB.LEAGUE_BY_CODE[e.leagueCode]?.weight || 1) * sundayBoost(e);
+      const chosen = [];
+      const byLeague = code => usable.filter(e => e.leagueCode === code);
+      take(byLeague('ita.1'), 7, big, chosen);
+      take(byLeague('ita.2'), 9 - chosen.length, big, chosen);
+      take(usable.filter(e => TB.LEAGUE_BY_CODE[e.leagueCode]?.core), Math.min(3, 14 - chosen.length), big, chosen);
+      take(usable.filter(e => TB.LEAGUE_BY_CODE[e.leagueCode]?.niche), Math.min(2, 14 - chosen.length), e => 1 / (1 + popularity(e)) * sundayBoost(e), chosen);
+      const counts = {};
+      chosen.forEach(e => { counts[e.leagueCode] = (counts[e.leagueCode] || 0) + 1; });
+      while (chosen.length < 14) {
+        const foreign = usable.filter(e => !chosen.includes(e) && !TB.LEAGUE_BY_CODE[e.leagueCode]?.italian && (counts[e.leagueCode] || 0) < 3);
+        const any = usable.filter(e => !chosen.includes(e));
+        const pick = weightedPick(foreign.length ? foreign : any, big);
+        if (!pick) break;
+        chosen.push(pick); counts[pick.leagueCode] = (counts[pick.leagueCode] || 0) + 1;
+      }
+      const manual = round.fixtures.filter(f => f.manual).slice(0, 14 - Math.min(14, chosen.length));
+      round.fixtures = chosen.map(fromEvent).concat(manual).slice(0, 14).sort(byKickoff);
+      round.autoProposal = true;
+    }
+    const byKickoff = (a, b) => String(a.kickoff || '9').localeCompare(String(b.kickoff || '9')) || a.league.localeCompare(b.league);
+
+    /* ---------- Disegno pagina ---------- */
+    function renderNotices() {
+      const out = [];
+      const count = ticketsCount(round);
+      if (count) out.push(`<div class="notice warn"><i></i><span><strong>Partite bloccate.</strong> Ci sono già ${count} schedine registrate per questa giornata: cambiare le partite confonderebbe i pronostici. Puoi ristampare le schedine; per una nuova giornata chiudi prima questa dalla <a href="partecipanti.html" style="color:var(--accent)">Classifica</a>.</span></div>`);
+      const old = state.rounds.find(r => r.status === 'open' && r !== round);
+      if (old) out.push(`<div class="notice warn"><i></i><span>La giornata del ${esc(TB.shortDate(old.date))} è ancora aperta. Chiudila dalla Classifica quando i risultati sono completi.</span></div>`);
+      if (round.date < TB.isoDate(new Date()) && round.status === 'open') out.push(`<div class="notice warn"><i></i><span><strong>Questa giornata è passata.</strong> Vai alla <a href="partecipanti.html" style="color:var(--accent)">Classifica</a> per controllare i risultati e chiuderla.</span></div>`);
+      if (poolStatus.loading) out.push(`<div class="notice"><i></i><span><span class="spinner"></span> Carico le partite reali di ${esc(TB.shortDate(TB.addDays(round.date, -1)))} e ${esc(TB.shortDate(round.date))}…</span></div>`);
+      else if (poolStatus.errors.length === TB.LEAGUES.length) out.push(`<div class="notice error"><i></i><span><strong>Non riesco a scaricare le partite.</strong> Controlla che il PC sia collegato a Internet e premi <button class="link-btn" type="button" data-retry>Riprova</button>. Intanto puoi inserire le partite a mano.</span></div>`);
+      else if (poolStatus.offline) out.push(`<div class="notice warn"><i></i><span>Internet non raggiungibile: uso l'ultimo elenco partite salvato. <button class="link-btn" type="button" data-retry>Riprova</button></span></div>`);
+      const postponed = round.fixtures.filter(f => f.postponed);
+      if (postponed.length) out.push(`<div class="notice error"><i></i><span><strong>${postponed.length === 1 ? 'Una partita è stata rinviata' : postponed.length + ' partite sono state rinviate'}:</strong> ${postponed.map(f => esc(f.home + ' – ' + f.away)).join(', ')}. ${locked() ? 'Non darà punti a nessuno.' : 'Sostituiscila prima di stampare.'}</span></div>`);
+      $('#notices').innerHTML = out.join('');
+      $$('[data-retry]').forEach(b => b.addEventListener('click', () => loadPool(true)));
+    }
+
+    function renderHeader() {
+      $('#roundLabel').textContent = `Giornata ${round.number} · domenica di gioco`;
+      $('#roundDateLabel').textContent = TB.capital(TB.longDate(round.date));
+      $('#roundDate').value = round.date;
+      $('#roundDate').disabled = locked();
+      $('#roundEyebrow').textContent = locked() ? 'Giornata in corso' : 'Giornata in preparazione';
+      document.title = `Toto Bar — Schedina del ${TB.shortDate(round.date)}`;
+    }
+
+    function matchRow(f, index, removable) {
+      return `<div class="match"><div class="ordinal">${pad(index + 1, 2)}</div><div style="min-width:0"><div class="league">${esc(f.league)}${f.manual ? ' · a mano' : ''}${f.postponed ? ' · <span style="color:var(--red)">rinviata</span>' : ''}</div><div class="teams">${esc(f.home)}<span class="dash">—</span>${esc(f.away)}</div></div><div class="kickoff">${esc(TB.kickoffLabel(f, round.date))}</div><button class="icon-btn" type="button" data-remove="${index}" ${removable ? '' : 'disabled'} title="Togli dalla schedina" aria-label="Togli ${esc(f.home)} – ${esc(f.away)}">×</button></div>`;
+    }
+
+    function renderSelected() {
+      const n = round.fixtures.length, lock = locked();
+      $('#matchList').innerHTML = n ? round.fixtures.map((f, i) => matchRow(f, i, !lock)).join('') : `<div class="empty" style="border-top:0"><strong>${poolStatus.loading ? 'Carico le partite…' : 'Nessuna partita scelta'}</strong><p>${poolStatus.loading ? 'Un attimo: sto scaricando il calendario reale.' : 'Premi “Proponi 14 partite” oppure aggiungile dall’elenco qui sotto.'}</p></div>`;
+      $$('[data-remove]').forEach(b => b.addEventListener('click', () => { round.fixtures.splice(Number(b.dataset.remove), 1); round.autoProposal = false; persist(); renderAll(); }));
+      $('#selectionCount').textContent = `${n} / 14`;
+      const msg = $('#selectionMessage');
+      msg.textContent = n === 14 ? '14 partite scelte' : `Mancano ${14 - n} ${14 - n === 1 ? 'partita' : 'partite'}`;
+      msg.className = n === 14 ? '' : 'warn';
+      const it = round.fixtures.filter(f => TB.LEAGUE_BY_CODE[f.leagueCode]?.italian).length;
+      $('#mixCount').textContent = n ? `${it} italiane · ${n - it} estere` : '';
+      $('#autoGenerate').disabled = lock || poolStatus.loading || !pool.length;
+    }
+
+    function fillLeagueFilter() {
+      const select = $('#leagueFilter'), current = select.value;
+      const leagues = [...new Set(pool.map(e => e.league))];
+      select.innerHTML = '<option value="">Tutti i campionati</option>' + TB.LEAGUES.filter(l => leagues.includes(l.name)).map(l => `<option>${esc(l.name)}</option>`).join('');
+      select.value = leagues.includes(current) ? current : '';
+    }
+
+    function renderPool() {
+      const list = $('#availableList');
+      if (poolStatus.loading) { list.innerHTML = '<div class="pool-empty"><span class="spinner"></span> Carico le partite reali…</div>'; return; }
+      const q = $('#matchSearch').value.trim().toLocaleLowerCase('it'), league = $('#leagueFilter').value, lock = locked(), full = round.fixtures.length >= 14;
+      const items = pool.filter(e => !round.fixtures.some(f => sameMatch(f, e))).filter(e => !league || e.league === league).filter(e => !q || `${e.home} ${e.away}`.toLocaleLowerCase('it').includes(q));
+      $('#poolSummary').textContent = pool.length ? `${pool.length} partite reali nel fine settimana` : 'nessuna partita trovata';
+      if (!items.length) { list.innerHTML = `<div class="pool-empty">${pool.length ? 'Nessuna partita corrisponde alla ricerca.' : 'Nessuna partita disponibile per queste date: inseriscile a mano qui sotto.'}</div>`; return; }
+      list.innerHTML = items.map(e => {
+        const started = e.state !== 'scheduled';
+        const why = lock ? 'Partite bloccate' : started ? (e.state === 'postponed' ? 'Partita rinviata' : 'Partita già iniziata') : full ? 'Togli prima una partita' : 'Aggiungi alla schedina';
+        return `<div class="match"><div style="min-width:0"><div class="league">${esc(e.league)}${e.state === 'postponed' ? ' · rinviata' : started ? ' · iniziata' : ''}</div><div class="teams">${esc(e.home)}<span class="dash">—</span>${esc(e.away)}</div></div><div class="kickoff">${esc(TB.kickoffLabel(e, round.date))}</div><button class="icon-btn add" type="button" data-add="${esc(e.eventId)}" ${lock || full || started ? 'disabled' : ''} title="${why}" aria-label="${why}: ${esc(e.home)} – ${esc(e.away)}">+</button></div>`;
+      }).join('');
+      $$('[data-add]').forEach(b => b.addEventListener('click', () => {
+        const e = pool.find(x => x.eventId === b.dataset.add);
+        if (!e || round.fixtures.length >= 14 || locked()) return;
+        round.fixtures.push(fromEvent(e)); round.fixtures.sort(byKickoff); round.autoProposal = false;
+        persist(); renderAll(); TB.toast(`${e.home} – ${e.away} aggiunta`);
+      }));
+      $('#manualForm').querySelectorAll('input,button').forEach(el => { el.disabled = lock; });
+    }
+
+    /* ---------- Stampa ---------- */
+    const players = () => [...state.participants].sort((a, b) => a.id - b.id);
+    function copySettings() { return { n: Math.max(1, players().length), p: Number($('#perPage').value) }; }
+
+    function ticketHtml(person) {
+      const number = person.id;
+      const rows = round.fixtures.map((f, i) => `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m"><span class="t-l">${esc(f.league)}</span>${esc(f.home)} – ${esc(f.away)}</span><span class="t-k">${esc(TB.kickoffLabel(f, round.date))}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`).join('');
+      return `<article class="t"><header class="t-head"><div><div class="t-title">TOTO BAR · SCHEDINA</div><div class="t-date">Giornata ${round.number} · ${esc(TB.capital(TB.longDate(round.date)))}</div></div><div class="t-no">N. ${pad(number)}</div><div class="t-qr">${TB.qrSvg(TB.ticketCode(round.id, number), { label: 'Codice schedina ' + pad(number) })}</div></header><div class="t-name">Giocatore: <b>${esc(person.name)}</b></div>${rows}<footer class="t-foot">Segna 1, X o 2 su ogni riga · Scegli UNA partita bonus ☆ e scrivi il risultato esatto · Punti: 2 per 1 o 2, 1 per X, bonus esatto 1 punto per gol (0-0 = 1)</footer></article>`;
+    }
+    function sheetHtml(start, p) { const list = players().slice(start - 1, start - 1 + p); return `<section class="paper" data-per-page="${p}">${list.map(ticketHtml).join('')}</section>`; }
+
+    function renderPreview() {
+      const { n, p } = copySettings();
+      const pages = Math.ceil(n / p);
+      previewPage = Math.max(0, Math.min(previewPage, pages - 1));
+      const frame = $('#previewFrame');
+      $('#copyCount').textContent = players().length;
+      const message = text => `<div style="height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;padding:20px"><div>${text}</div></div>`;
+      if (!players().length) frame.innerHTML = message('Non ci sono ancora giocatori.<br><br><a class="btn btn-small" href="giocatori.html">Aggiungi i giocatori</a>');
+      else if (round.fixtures.length !== 14) frame.innerHTML = message('Scegli 14 partite per vedere la schedina.');
+      else {
+        frame.innerHTML = sheetHtml(previewPage * p + 1, p);
+        const paper = frame.firstElementChild, scale = (frame.clientWidth - 16) / paper.offsetWidth;
+        paper.style.transform = `scale(${scale})`;
+      }
+      $('#pageLabel').textContent = `Foglio ${previewPage + 1} di ${pages}`;
+      $('#prevPage').disabled = previewPage === 0;
+      $('#nextPage').disabled = previewPage >= pages - 1;
+      $('#printInfo').textContent = players().length ? `${players().length} schedine (una per giocatore) su ${pages} ${pages === 1 ? 'foglio' : 'fogli'} A4. Il cliente segna 1, X o 2 su ogni riga, sceglie una sola partita bonus (☆) e scrive il risultato esatto.` : 'Aggiungi i giocatori nella sezione Giocatori: si stampa una schedina per ciascuno.';
+      $('#printBtn').disabled = round.fixtures.length !== 14 || !players().length;
+      $('#printBtn').title = !players().length ? 'Aggiungi prima i giocatori' : round.fixtures.length !== 14 ? 'Servono 14 partite per stampare' : '';
+    }
+
+    function printTickets() {
+      if (round.fixtures.length !== 14 || !players().length) return;
+      const { n, p } = copySettings();
+      let html = '';
+      for (let start = 1; start <= n; start += p) html += sheetHtml(start, p);
+      $('#printArea').innerHTML = html;
+      round.perPage = p; round.printedAt = new Date().toISOString(); persist();
+      window.print();
+    }
+
+    function renderAll() { renderHeader(); renderNotices(); renderSelected(); renderPool(); renderPreview(); }
+
+    /* ---------- Eventi ---------- */
+    $('#autoGenerate').addEventListener('click', async () => {
+      if (locked()) return;
+      if (round.fixtures.length && !round.autoProposal) {
+        const ok = await TB.confirmModal({ title: 'Sostituire la selezione?', text: 'Hai scelto alcune partite a mano. La proposta automatica le sostituirà (tranne quelle inserite a mano).', confirm: 'Sì, proponi 14 partite' });
+        if (!ok) return;
+      }
+      proposeFixtures(); persist(); renderAll(); TB.toast('Nuova proposta di 14 partite');
+    });
+    $('#roundDate').addEventListener('change', async e => {
+      const value = e.target.value;
+      if (!value || locked() || value === round.date) { e.target.value = round.date; return; }
+      if (value < TB.isoDate(new Date())) { TB.toast('Scegli una data da oggi in avanti.', 'error'); e.target.value = round.date; return; }
+      if (round.fixtures.length && !(await TB.confirmModal({ title: 'Cambiare la data?', text: `Le partite scelte per il ${TB.shortDate(round.date)} verranno tolte e caricherò quelle del ${TB.shortDate(value)}.`, confirm: 'Cambia data' }))) { e.target.value = round.date; return; }
+      round.date = value; round.id = uniqueId(value, round); round.fixtures = []; state.currentRoundId = round.id;
+      state.rounds.sort((a, b) => a.date.localeCompare(b.date)); state.rounds.forEach((x, i) => { x.number = i + 1; });
+      persist(); renderAll(); loadPool();
+    });
+    $('#leagueFilter').addEventListener('change', renderPool);
+    $('#matchSearch').addEventListener('input', renderPool);
+    $('#manualForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const msg = $('#manualMessage'), home = $('#manualHome').value.trim(), away = $('#manualAway').value.trim();
+      const league = $('#manualLeague').value.trim() || 'Altro campionato', when = $('#manualTime').value;
+      const fail = text => { msg.textContent = text; msg.className = 'form-msg error'; };
+      if (locked()) return fail('Le partite sono bloccate perché ci sono schedine registrate.');
+      if (!home || !away) return fail('Scrivi il nome di entrambe le squadre.');
+      if (home.toLocaleLowerCase('it') === away.toLocaleLowerCase('it')) return fail('Le due squadre devono essere diverse.');
+      if (round.fixtures.length >= 14) return fail('La schedina ha già 14 partite: togline una prima di aggiungere questa.');
+      const candidate = { home, away };
+      if (round.fixtures.some(f => sameMatch(f, candidate))) return fail('Questa partita è già nella schedina.');
+      const real = pool.find(x => sameMatch(x, candidate));
+      if (real) { msg.textContent = 'Questa partita è nell’elenco reale: cercala qui sopra per avere orario e risultato automatici.'; msg.className = 'form-msg error'; $('#matchSearch').value = home; renderPool(); return; }
+      round.fixtures.push({ key: 'm' + Date.now().toString(36), eventId: null, leagueCode: null, league, home, away, kickoff: when ? new Date(when).toISOString() : null, manual: true, postponed: false, result: null });
+      round.fixtures.sort(byKickoff); round.autoProposal = false;
+      e.target.reset(); msg.textContent = 'Partita aggiunta. Il risultato andrà inserito a mano nella Classifica.'; msg.className = 'form-msg ok';
+      persist(); renderAll();
+    });
+    $('#perPage').addEventListener('change', () => { previewPage = 0; round.perPage = Number($('#perPage').value); persist(); renderPreview(); });
+    $('#prevPage').addEventListener('click', () => { previewPage--; renderPreview(); });
+    $('#nextPage').addEventListener('click', () => { previewPage++; renderPreview(); });
+    $('#printBtn').addEventListener('click', printTickets);
+    window.addEventListener('resize', () => renderPreview());
+
+    TB.connectSync(m => { if (m.type === 'state-changed' && m.version > TB.version) reloadIfNewer(m.version); });
+    let reloadTimer = null;
+    function reloadIfNewer(v) { clearTimeout(reloadTimer); reloadTimer = setTimeout(async function again() { if (saver.pending) { reloadTimer = setTimeout(again, 800); return; } if (v <= TB.version) return; try { const fresh = await TB.loadState(); state = fresh; round = ensureRound(); renderAll(); } catch {} }, 400); }
+
+    (async function start() {
+      try { await TB.loadSession(); state = await TB.loadState(); }
+      catch (error) { $('#notices').innerHTML = `<div class="notice error"><i></i><span><strong>Toto Bar non risponde.</strong> Controlla che il programma sia acceso (icona vicino all'orologio) e ricarica la pagina.</span></div>`; return; }
+      round = ensureRound();
+      $('#perPage').value = String(round.perPage || 2);
+      renderAll();
+      loadPool();
+    })();
+  })();
   </script>
 </body>
 </html>

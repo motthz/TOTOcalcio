@@ -7,91 +7,140 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+// Prova automatica del server di Toto Bar (eseguita dalla GitHub Action su Windows).
 internal static class TotoBarIntegrationProbe
 {
+    private static int failures;
+
     private static void Check(bool success, string name)
     {
-        if (!success) throw new Exception("FAIL " + name);
-        Console.WriteLine("PASS " + name);
+        Console.WriteLine((success ? "PASS " : "FAIL ") + name);
+        if (!success) failures++;
     }
 
-    private static void Main(string[] args)
+    private static int Main()
     {
-        if (args.Length > 0 && args[0] == "--serve")
+        try { Run().GetAwaiter().GetResult(); }
+        catch (Exception error) { Console.WriteLine("FAIL eccezione: " + error); failures++; }
+        Console.WriteLine(failures == 0 ? "Tutte le prove superate" : failures + " prove fallite");
+        return failures == 0 ? 0 : 1;
+    }
+
+    private static HttpWebResponse Send(string method, string url, string body = null, Action<HttpWebRequest> setup = null)
+    {
+        var request = (HttpWebRequest)WebRequest.Create(url);
+        request.Method = method;
+        request.Timeout = 30000;
+        if (setup != null) setup(request);
+        if (body != null)
         {
-            var serve = typeof(AvviaTotoBar).GetMethod("Serve", BindingFlags.NonPublic | BindingFlags.Static);
-            serve.Invoke(null, new object[] { Environment.CurrentDirectory, 8765, CancellationToken.None });
-            Thread.Sleep(Timeout.Infinite);
-            return;
+            byte[] bytes = Encoding.UTF8.GetBytes(body);
+            request.ContentType = "application/json";
+            request.ContentLength = bytes.Length;
+            using (var s = request.GetRequestStream()) s.Write(bytes, 0, bytes.Length);
         }
-        Run().GetAwaiter().GetResult();
+        try { return (HttpWebResponse)request.GetResponse(); }
+        catch (WebException e) { if (e.Response == null) throw; return (HttpWebResponse)e.Response; }
+    }
+
+    private static string Read(HttpWebResponse response)
+    {
+        using (response) using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8)) return reader.ReadToEnd();
     }
 
     private static async Task Run()
     {
-        string folder = Path.Combine(Path.GetTempPath(), "TotoBar-probe-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), "TotoBar-prova-" + Guid.NewGuid().ToString("N"));
+        string data = Path.Combine(folder, "dati");
         Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, "index.html"), "test-page");
-        var assembly = Assembly.GetExecutingAssembly();
-        var type = assembly.GetType("AvviaTotoBar", true);
+        File.WriteAllText(Path.Combine(folder, "index.html"), "pagina-di-prova");
+        File.WriteAllText(Path.Combine(folder, "segreto.json"), "{}");
+        var type = typeof(AvviaTotoBar);
+        type.GetMethod("PrepareData", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { data });
         var serve = type.GetMethod("Serve", BindingFlags.NonPublic | BindingFlags.Static);
         string host = (string)type.GetMethod("LocalAddress", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
-        serve.Invoke(null, new object[] { folder, 18766, CancellationToken.None });
-        await Task.Delay(350);
-        var blocker = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Any, 18765);
+        string token = (string)type.GetField("Token", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+        Console.WriteLine("Indirizzo scelto: " + host);
+
+        var blocker = new System.Net.Sockets.TcpListener(IPAddress.Any, 18765);
         blocker.Start();
-        type.GetField("ServerStarted", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, false);
         serve.Invoke(null, new object[] { folder, 18765, CancellationToken.None });
-        await Task.Delay(250);
-        bool started = (bool)type.GetField("ServerStarted", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-        Check(!started, "port conflict detected instead of false server-ready signal");
+        await Task.Delay(300);
+        Check(!(bool)type.GetField("ServerStarted", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null), "porta occupata riconosciuta");
         blocker.Stop();
 
-        using (var client = new WebClient())
-        {
-            Check(client.DownloadString("http://127.0.0.1:18766/") == "test-page", "HTTP static page");
-            Check(client.DownloadString("http://" + host + ":18766/") == "test-page", "LAN-address page");
-            Check(client.DownloadString("http://" + host + ":18766/lan-config.js").Contains(host), "LAN configuration endpoint");
-            var json = new StringBuilder("{\"fixtureIds\":[");
-            for (int i = 0; i < 14; i++) { if (i > 0) json.Append(','); json.Append(i); }
-            json.Append("],\"fixtures\":[");
-            for (int i = 0; i < 14; i++) { if (i > 0) json.Append(','); json.Append("{\"home\":\"Home").Append(i).Append("\",\"away\":\"Away").Append(i).Append("\",\"league\":\"Test\",\"time\":\"12:00\"}"); }
-            json.Append("]}");
-            string payload = json.ToString();
-            client.Headers[HttpRequestHeader.ContentType] = "application/json";
-            client.UploadString("http://127.0.0.1:18766/api/fixtures", "POST", payload);
-            Check(client.DownloadString("http://127.0.0.1:18766/api/fixtures") == payload, "fixture API persistence");
-            string tickets = "{\"1\":{\"name\":\"Test\",\"currentPicks\":[\"1\"],\"currentBonus\":4,\"currentBonusScore\":[2,1]}}";
-            client.UploadString("http://127.0.0.1:18766/api/tickets", "POST", tickets);
-            Check(client.DownloadString("http://127.0.0.1:18766/api/tickets") == tickets, "ticket API persistence");
-            tickets = "{\"1\":{\"name\":\"Test aggiornato\",\"currentPicks\":[\"X\"],\"currentBonus\":2,\"currentBonusScore\":[0,0]}}";
-            client.UploadString("http://127.0.0.1:18766/api/tickets", "POST", tickets);
-            Check(client.DownloadString("http://127.0.0.1:18766/api/tickets") == tickets, "atomic ticket update replaces prior state");
-        }
+        serve.Invoke(null, new object[] { folder, 18766, CancellationToken.None });
+        await Task.Delay(400);
+        string root = "http://127.0.0.1:18766";
+
+        Check(Read(Send("GET", root + "/")) == "pagina-di-prova", "pagina principale");
+        Check(Read(Send("GET", "http://" + host + ":18766/")) == "pagina-di-prova", "pagina dall'indirizzo di rete");
+        Check(Send("GET", root + "/segreto.json").StatusCode == HttpStatusCode.NotFound, "file non pubblici nascosti");
+        Check(Send("GET", root + "/..%2f..%2fWindows%2fwin.ini").StatusCode == HttpStatusCode.NotFound, "percorsi fuori cartella bloccati");
+
+        string session = Read(Send("GET", root + "/api/session"));
+        Check(session.Contains("\"admin\":true") && session.Contains(token), "sessione del PC con codice telefono");
+
+        var first = Send("GET", root + "/api/state");
+        Check(first.Headers["X-Versione"] == "0" && Read(first) == "null", "stato iniziale vuoto");
+        Check(Send("POST", root + "/api/state", "{\"schema\":2}").StatusCode == HttpStatusCode.Forbidden, "salvataggio senza intestazione rifiutato");
+        Check(Send("POST", root + "/api/state", "{\"schema\":2}", r => { r.Headers["X-TotoBar"] = "1"; r.Headers["X-Versione-Base"] = "0"; r.Headers["Origin"] = "http://sito-esterno.example"; }).StatusCode == HttpStatusCode.Forbidden, "salvataggio da un altro sito rifiutato");
+        var saved = Send("POST", root + "/api/state", "{\"schema\":2,\"participants\":[{\"id\":7,\"name\":\"Prova\"}]}", r => { r.Headers["X-TotoBar"] = "1"; r.Headers["X-Versione-Base"] = "0"; });
+        Check(saved.StatusCode == HttpStatusCode.OK && saved.Headers["X-Versione"] == "1", "salvataggio con versione");
+        saved.Close();
+        var conflict = Send("POST", root + "/api/state", "{\"schema\":2}", r => { r.Headers["X-TotoBar"] = "1"; r.Headers["X-Versione-Base"] = "0"; });
+        Check(conflict.StatusCode == HttpStatusCode.Conflict, "salvataggio con versione vecchia rifiutato (nessuna sovrascrittura)");
+        conflict.Close();
+        Check(Read(Send("GET", root + "/api/state")).Contains("Prova"), "stato riletto dopo il salvataggio");
+        Check(File.Exists(Path.Combine(data, "stato.json")) && Directory.GetFiles(Path.Combine(data, "backup")).Length > 0, "file dati e copia di sicurezza creati");
+
+        Check(Send("GET", root + "/api/sport?league=../x&dates=20261220").StatusCode == HttpStatusCode.BadRequest, "campionato non valido rifiutato");
+        string today = DateTime.Today.ToString("yyyyMMdd");
+        var sport = Send("GET", root + "/api/sport?league=ita.1&dates=" + today + "&fresh=1");
+        string sportBody = Read(sport);
+        Check(sport.StatusCode == HttpStatusCode.OK && sportBody.Contains("\"events\""), "partite reali scaricate da ESPN (" + sportBody.Length + " byte)");
+        Check(File.Exists(Path.Combine(data, "cache", "ita.1_" + today + ".json")), "partite salvate per l'uso senza Internet");
 
         using (var phone = new ClientWebSocket())
         using (var pc = new ClientWebSocket())
         {
-            var endpoint = new Uri("ws://" + host + ":18766/sync");
-            await phone.ConnectAsync(endpoint, CancellationToken.None);
-            await pc.ConnectAsync(endpoint, CancellationToken.None);
-            byte[] proposal = Encoding.UTF8.GetBytes("{\"type\":\"ticket-proposal\",\"id\":7}");
+            phone.Options.SetRequestHeader("Origin", "http://" + host + ":18766");
+            await phone.ConnectAsync(new Uri("ws://" + host + ":18766/sync?t=" + Uri.EscapeDataString(token)), CancellationToken.None);
+            await pc.ConnectAsync(new Uri("ws://127.0.0.1:18766/sync"), CancellationToken.None);
+            var big = new StringBuilder("{\"type\":\"ticket-proposal\",\"photo\":\"");
+            big.Append('A', 200000).Append("\"}");
+            byte[] proposal = Encoding.UTF8.GetBytes(big.ToString());
             await phone.SendAsync(new ArraySegment<byte>(proposal), WebSocketMessageType.Text, true, CancellationToken.None);
-            var buffer = new byte[2048];
-            var result = await pc.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
-            Check(Encoding.UTF8.GetString(buffer, 0, result.Count) == Encoding.UTF8.GetString(proposal), "phone to PC proposal relay");
+            string received = await Receive(pc);
+            Check(received == big.ToString(), "proposta con foto dal telefono al PC (" + proposal.Length + " byte)");
             byte[] confirmation = Encoding.UTF8.GetBytes("{\"type\":\"ticket-confirmed\",\"id\":7}");
             await pc.SendAsync(new ArraySegment<byte>(confirmation), WebSocketMessageType.Text, true, CancellationToken.None);
-            result = await phone.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
-            Check(Encoding.UTF8.GetString(buffer, 0, result.Count) == Encoding.UTF8.GetString(confirmation), "PC to phone confirmation relay");
+            Check(await Receive(phone) == "{\"type\":\"ticket-confirmed\",\"id\":7}", "conferma dal PC al telefono");
+            var change = Send("POST", root + "/api/state", "{\"schema\":2}", r => { r.Headers["X-TotoBar"] = "1"; r.Headers["X-Versione-Base"] = "1"; });
+            change.Close();
+            Check((await Receive(phone)).Contains("state-changed"), "avviso di dati aggiornati");
         }
+        using (var stranger = new ClientWebSocket())
+        {
+            bool refused = false;
+            stranger.Options.SetRequestHeader("Origin", "http://sito-esterno.example");
+            try { await stranger.ConnectAsync(new Uri("ws://127.0.0.1:18766/sync"), CancellationToken.None); } catch { refused = true; }
+            Check(refused, "collegamento da un altro sito rifiutato");
+        }
+        try { Directory.Delete(folder, true); } catch { }
+    }
 
-        string state = Path.Combine(folder, "schedina-state.json");
-        if (File.Exists(state)) File.Delete(state);
-        string ticketsState = Path.Combine(folder, "tickets-state.json");
-        if (File.Exists(ticketsState)) File.Delete(ticketsState);
-        string page = Path.Combine(folder, "index.html");
-        if (File.Exists(page)) File.Delete(page);
-        Directory.Delete(folder);
+    private static async Task<string> Receive(ClientWebSocket socket)
+    {
+        var buffer = new byte[65536];
+        var all = new MemoryStream();
+        var cts = new CancellationTokenSource(10000);
+        WebSocketReceiveResult result;
+        do
+        {
+            result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), cts.Token);
+            all.Write(buffer, 0, result.Count);
+        } while (!result.EndOfMessage);
+        return Encoding.UTF8.GetString(all.ToArray());
     }
 }

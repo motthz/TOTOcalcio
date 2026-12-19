@@ -1,0 +1,58 @@
+name: Compila e prova Toto Bar
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pubblica:
+        description: "Pubblica una pre-release con lo ZIP per il cliente"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila TotoBar.exe e il programma di prova
+        shell: pwsh
+        run: |
+          $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $refs = '/reference:System.dll','/reference:System.Core.dll','/reference:System.Drawing.dll','/reference:System.Windows.Forms.dll'
+          & $csc /nologo /optimize+ /target:winexe /win32icon:TotoBar.ico /out:TotoBar.exe @refs AvviaTotoBar.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Compilazione TotoBar.exe fallita' }
+          & $csc /nologo /target:exe /main:TotoBarIntegrationProbe /out:TotoBar.Prova.exe @refs AvviaTotoBar.cs TotoBar.IntegrationProbe.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Compilazione prova fallita' }
+      - name: Prove automatiche del server
+        shell: pwsh
+        run: |
+          .\TotoBar.Prova.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Prove fallite' }
+      - name: Controllo sintassi degli script
+        shell: pwsh
+        run: |
+          node --check app.js
+          node --check qrcodegen.js
+          node --check jsQR.js
+      - name: Prepara lo ZIP
+        shell: pwsh
+        run: |
+          $files = 'TotoBar.exe','index.html','partecipanti.html','giocatori.html','app.js','style.css','qrcodegen.js','jsQR.js','TotoBar.ico','README.md','Installa-TotoBar.bat','Installa-TotoBar.ps1','Avvia-TotoBar.bat'
+          New-Item -ItemType Directory -Force -Path pacchetto\TotoBar | Out-Null
+          foreach ($f in $files) { if (Test-Path $f) { Copy-Item $f pacchetto\TotoBar\ } }
+          Compress-Archive -Path pacchetto\TotoBar\* -DestinationPath TotoBar-1.0.0.zip -Force
+          Get-ChildItem pacchetto\TotoBar | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TotoBar-1.0.0
+          path: pacchetto/TotoBar
+      - name: Pubblica pre-release
+        if: github.event_name == 'workflow_dispatch' && inputs.pubblica
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v1.0.0-rc.${{ github.run_number }}"
+          gh release create $tag TotoBar-1.0.0.zip --target $env:GITHUB_SHA --prerelease --title "Toto Bar 1.0.0 (versione da provare $tag)" --notes "Versione da provare. Estrai tutto lo ZIP e fai doppio clic su Installa-TotoBar.bat."
