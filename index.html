@@ -45,25 +45,6 @@
     .preview-frame .paper{transform-origin:top left;box-shadow:0 2px 10px rgba(0,0,0,.4)}
     .actions{display:flex;justify-content:flex-end;gap:12px;padding:16px 0 0;flex-wrap:wrap}
     .info{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
-    /* Foglio A4: identico in anteprima e in stampa */
-    .paper{width:210mm;height:297mm;padding:8mm;background:#fff;color:#111;display:grid;gap:4mm;font-family:Arial,Helvetica,sans-serif}
-    .paper[data-per-page="1"]{grid-template:1fr/1fr}.paper[data-per-page="2"]{grid-template:repeat(2,1fr)/1fr}.paper[data-per-page="4"]{grid-template:repeat(2,1fr)/repeat(2,1fr)}.paper[data-per-page="8"]{grid-template:repeat(4,1fr)/repeat(2,1fr);gap:3mm}
-    .t{border:.35mm solid #222;padding:4mm;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-    .t-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3mm;align-items:start;border-bottom:.4mm solid #111;padding-bottom:2mm;margin-bottom:1.5mm}
-    .t-title{font-size:12pt;font-weight:700;letter-spacing:.4pt}.t-date{font-size:8.5pt;margin-top:.8mm}
-    .t-no{font-size:11pt;font-weight:700;border:.35mm solid #111;padding:1.2mm 2mm;white-space:nowrap}
-    .t-qr{width:20mm;height:20mm}.t-qr svg{display:block;width:100%;height:100%}
-    .t-name{font-size:9pt;margin:0 0 1.5mm}.t-name b{font-weight:400;border-bottom:.3mm solid #444;display:inline-block;min-width:60%;padding:0 1mm}
-    .t-row{display:grid;grid-template-columns:6mm minmax(0,1fr) 19mm 19mm;align-items:center;gap:1.5mm;flex:1;min-height:0;border-bottom:.2mm solid #ccc;font-size:9pt}
-    .t-row:last-of-type{border-bottom:0}
-    .t-n{color:#555;font-size:7.5pt}.t-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;letter-spacing:.6pt;font-family:Consolas,"Courier New",monospace}.t-l{color:#666;font-size:6.5pt;text-transform:uppercase;letter-spacing:.2pt;margin-right:1mm}
-    .t-k{font-size:7.5pt;color:#444;text-align:right;white-space:nowrap}
-    .t-p{display:flex;gap:1.3mm;justify-content:flex-end}.t-b{width:4.6mm;height:4.6mm;border:.3mm solid #222;display:inline-grid;place-items:center;font-size:6.5pt}
-    .t-s{font-size:8pt;text-align:right;white-space:nowrap}.t-s span{font-size:10pt}
-    .t-foot{margin-top:1.5mm;padding-top:1.2mm;border-top:.25mm solid #999;text-align:center;font-size:6.8pt;color:#333}
-    .paper[data-per-page="1"] .t{padding:7mm}.paper[data-per-page="1"] .t-title{font-size:18pt}.paper[data-per-page="1"] .t-row{font-size:14pt;grid-template-columns:9mm minmax(0,1fr) 30mm 30mm}.paper[data-per-page="1"] .t-b{width:6.5mm;height:6.5mm;font-size:8pt}.paper[data-per-page="1"] .t-qr{width:28mm;height:28mm}.paper[data-per-page="1"] .t-l{font-size:8pt}.paper[data-per-page="1"] .t-name{font-size:12pt}.paper[data-per-page="1"] .t-foot{font-size:9pt}
-    .paper[data-per-page="4"] .t{padding:3mm}.paper[data-per-page="4"] .t-title{font-size:9.5pt}.paper[data-per-page="4"] .t-date{font-size:7pt}.paper[data-per-page="4"] .t-no{font-size:9pt;padding:.8mm 1.5mm}.paper[data-per-page="4"] .t-qr{width:15mm;height:15mm}.paper[data-per-page="4"] .t-row{grid-template-columns:4.5mm minmax(0,1fr) 16mm 14mm;gap:1mm;font-size:8.5pt}.paper[data-per-page="4"] .t-l{display:none}.paper[data-per-page="4"] .t-k,.paper[data-per-page="4"] .t-n{font-size:6pt}.paper[data-per-page="4"] .t-b{width:3.8mm;height:3.8mm;font-size:5.5pt}.paper[data-per-page="4"] .t-s{font-size:6.5pt}.paper[data-per-page="4"] .t-s span{font-size:8pt}.paper[data-per-page="4"] .t-name{font-size:7.5pt}.paper[data-per-page="4"] .t-foot{font-size:5.6pt}
-    .paper[data-per-page="8"] .t{padding:2mm 2.5mm}.paper[data-per-page="8"] .t-head{padding-bottom:1mm;margin-bottom:.8mm;gap:2mm}.paper[data-per-page="8"] .t-title{font-size:8pt}.paper[data-per-page="8"] .t-date{font-size:6pt;margin-top:.3mm}.paper[data-per-page="8"] .t-no{font-size:7.5pt;padding:.5mm 1mm}.paper[data-per-page="8"] .t-qr{width:10mm;height:10mm}.paper[data-per-page="8"] .t-name{font-size:6.5pt;margin-bottom:.6mm}.paper[data-per-page="8"] .t-row{grid-template-columns:4mm minmax(0,1fr) 13mm 12mm;gap:.8mm;font-size:7pt;border-bottom-width:.15mm}.paper[data-per-page="8"] .t-l{display:none}.paper[data-per-page="8"] .t-k,.paper[data-per-page="8"] .t-n{font-size:5.3pt}.paper[data-per-page="8"] .t-b{width:3.2mm;height:3.2mm;font-size:4.8pt}.paper[data-per-page="8"] .t-p{gap:.8mm}.paper[data-per-page="8"] .t-s{font-size:5.5pt}.paper[data-per-page="8"] .t-s span{font-size:7pt}.paper[data-per-page="8"] .t-foot{display:none}
     #printArea{display:none}
     @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
     @media(max-width:700px){.title-row{grid-template-columns:1fr;gap:18px}.round-box{min-width:0}.match{grid-template-columns:24px minmax(0,1fr) auto 34px;gap:8px}.teams{font-size:14px}.pool-tools,.manual-grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.preview-frame{width:260px;height:calc(260px * 297 / 210)}.actions{justify-content:stretch}.actions .btn{flex:1}}
@@ -331,12 +312,7 @@
     const players = () => [...state.participants].sort((a, b) => a.id - b.id);
     function copySettings() { return { n: Math.max(1, players().length), p: Number($('#perPage').value) }; }
 
-    function ticketHtml(person) {
-      const number = person.id;
-      const rows = round.fixtures.map((f, i) => `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m">${esc(TB.teamCode(f, 'home'))} – ${esc(TB.teamCode(f, 'away'))}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`).join('');
-      return `<article class="t"><header class="t-head"><div><div class="t-title">TOTO BAR</div><div class="t-date">Giornata ${round.number} · ${esc(TB.parseIso(round.date).toLocaleDateString('it-IT'))}</div></div><div class="t-no">N. ${pad(number)}</div><div class="t-qr">${TB.qrSvg(TB.ticketCode(round.id, number), { label: 'Codice schedina ' + pad(number) })}</div></header>${rows}<footer class="t-foot">Segna 1, X o 2 · Un solo bonus ☆ con risultato esatto</footer></article>`;
-    }
-    function sheetHtml(start, p) { const list = players().slice(start - 1, start - 1 + p); return `<section class="paper" data-per-page="${p}">${list.map(ticketHtml).join('')}</section>`; }
+    function sheetHtml(start, p) { const list = players().slice(start - 1, start - 1 + p); return `<section class="paper" data-per-page="${p}">${list.map(x => TB.ticketHtml(round, x.id, p)).join('')}</section>`; }
 
     function renderPreview() {
       const { n, p } = copySettings();

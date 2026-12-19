@@ -16,7 +16,7 @@ Per aggiornare basta rifare l'installazione con il nuovo ZIP: i dati non vengono
 
 1. **Giocatori**: inserisci i giocatori con il loro numero (unico) e gli eventuali punti già fatti.
 2. **Schedina**: Toto Bar scarica le partite reali di sabato e domenica e propone le 14 partite (prima Serie A e Serie B, poi le squadre più note e due partite estere di nicchia). Puoi togliere, aggiungere o inserire a mano una partita. Si stampa una schedina per ogni giocatore, con numero, nome e un codice QR.
-3. **Classifica**: premi “Collega il telefono” e inquadra il QR con il telefono (stessa rete Wi-Fi). Dal telefono fotografa la schedina: il numero si legge dal codice QR, poi si toccano 1, X o 2 come sulla carta e la partita bonus. Al banco arriva la proposta con la foto: “Conferma e salva”. Le schedine si possono anche inserire a mano dal PC.
+3. **Classifica**: premi “Collega il telefono” e inquadra il QR con il telefono (stessa rete Wi-Fi). Dal telefono fotografa la schedina: il numero si legge dal codice QR e i segni 1, X, 2 e la partita bonus vengono letti dalla foto (grazie ai quadratini neri agli angoli). Le partite non lette restano evidenziate da completare; il risultato del bonus si scrive a mano. Controlla sempre i segni prima di inviare. Al banco arriva la proposta con la foto: “Conferma e salva”. Le schedine si possono anche inserire a mano dal PC.
 4. I **risultati** arrivano da soli ogni 3 minuti mentre la classifica è aperta. “Risultati a mano” serve per correggerli o per le partite inserite a mano.
 5. Quando tutto è finito, **Chiudi giornata**: i pronostici diventano definitivi e si può preparare la schedina della settimana dopo.
 

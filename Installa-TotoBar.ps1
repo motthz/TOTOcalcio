@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
-$required = @('TotoBar.exe', 'index.html', 'partecipanti.html', 'app.js', 'style.css', 'qrcodegen.js', 'jsQR.js', 'TotoBar.ico')
-$optional = @('giocatori.html', 'README.md')
+$required = @('TotoBar.exe', 'index.html', 'partecipanti.html', 'giocatori.html', 'app.js', 'omr.js', 'style.css', 'qrcodegen.js', 'jsQR.js', 'TotoBar.ico')
+$optional = @('README.md')
 foreach ($name in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $name) -PathType Leaf)) {
         throw "File mancante: $name. Estrai prima TUTTO il contenuto dello ZIP in una cartella e riprova."
