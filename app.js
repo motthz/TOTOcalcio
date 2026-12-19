@@ -199,8 +199,8 @@
   }
 
   /* ---------- Punteggi ---------- */
-  // Regole: segno 1 o 2 indovinato = 2 punti, pareggio (X) indovinato = 1 punto.
-  // Bonus con risultato esatto = 1 punto per ogni gol, minimo 1 punto (lo 0-0 esatto vale 1).
+  // Regole: ogni segno indovinato (1, X o 2) = 1 punto.
+  // Bonus con risultato esatto = 1 punto per ogni gol segnato (lo 0-0 esatto vale 0).
   // Le partite rinviate non danno punti a nessuno.
   const outcome = score => score[0] === score[1] ? 'X' : score[0] > score[1] ? '1' : '2';
   const validScore = s => Array.isArray(s) && s.length === 2 && s.every(v => Number.isInteger(v) && v >= 0 && v <= 30);
@@ -215,9 +215,9 @@
       else if (validScore(f.result)) {
         result.decided++;
         const actual = outcome(f.result);
-        if (pick === actual) { points = actual === 'X' ? 1 : 2; result.hits++; state = 'hit'; } else state = 'miss';
+        if (pick === actual) { points = 1; result.hits++; state = 'hit'; } else state = 'miss';
         if (ticket.bonus === i && validScore(ticket.score) && ticket.score[0] === f.result[0] && ticket.score[1] === f.result[1]) {
-          result.bonusPoints = Math.max(1, f.result[0] + f.result[1]);
+          result.bonusPoints = f.result[0] + f.result[1];
           result.bonusHit = true;
         }
       }

@@ -130,7 +130,7 @@
         <div id="notices"></div>
         <section class="weekbar" id="weekbar"><button class="icon-btn" id="previousWeek" type="button" aria-label="Giornata precedente">‹</button><div class="weekname" id="weekName">—</div><button class="icon-btn" id="nextWeek" type="button" aria-label="Giornata successiva">›</button><div class="live" id="weekStatus"></div></section>
         <div id="content"></div>
-        <footer class="footer-note">Punti: 2 per un 1 o un 2 indovinato · 1 per un pareggio (X) indovinato · bonus con risultato esatto: 1 punto per ogni gol, minimo 1 (lo 0-0 esatto vale 1) · le partite rinviate non danno punti.</footer>`;
+        <footer class="footer-note">Punti: 1 per ogni segno indovinato (1, X o 2) · bonus con risultato esatto: 1 punto per ogni gol segnato (lo 0-0 vale 0) · le partite rinviate non danno punti.</footer>`;
 
       const currentRound = () => playedRounds()[roundIndex] || null;
       const editable = r => r && r.status === 'open';

@@ -22,8 +22,8 @@ Per aggiornare basta rifare l'installazione con il nuovo ZIP: i dati non vengono
 
 ## Punteggi
 
-- 2 punti per un 1 o un 2 indovinato, 1 punto per un pareggio (X) indovinato.
-- Bonus: se il risultato esatto della partita scelta è giusto, 1 punto per ogni gol segnato, con un minimo di 1 punto (lo 0-0 esatto vale 1).
+- 1 punto per ogni segno indovinato: 1, X e 2 valgono uguale.
+- Bonus: se il risultato esatto della partita scelta è giusto, 1 punto per ogni gol segnato (lo 0-0 esatto vale 0).
 - Le partite rinviate non danno punti a nessuno.
 - Totale = punti iniziali del giocatore + punti di tutte le giornate.
 
