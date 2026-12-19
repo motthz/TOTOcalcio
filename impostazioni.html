@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191a18">
+  <title>Toto Bar — Impostazioni</title>
+  <link rel="icon" href="TotoBar.ico">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .top{margin-bottom:26px}
+    .setting{max-width:560px;border-top:1px solid var(--ink);padding:18px 0}
+    .setting h2{font:21px var(--serif);margin:0 0 6px}
+    .setting p{font-size:14px;color:var(--muted);margin:0 0 14px;line-height:1.55}
+    .setting .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+    .setting .input{max-width:140px}
+    .hint{font:12px/1.5 var(--mono);color:var(--subtle);margin-top:8px;min-height:18px}
+    .hint.error{color:var(--red)}.hint.ok{color:var(--green)}
+  </style>
+</head>
+<body>
+  <main class="shell" id="app"></main>
+  <script src="qrcodegen.js"></script>
+  <script src="app.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, esc } = TB;
+    let state = TB.emptyState();
+    const saver = TB.createSaver(() => state, reload);
+
+    $('#app').innerHTML = `
+      <header class="mast">
+        <a class="brand" href="index.html"><div class="mark" aria-hidden="true">⚽</div><div class="brandname">TOTO BAR<small>GESTIONE INTERNA</small></div></a>
+        <div class="mast-right"><nav class="nav" aria-label="Sezioni"><a href="index.html">Schedina</a><a href="partecipanti.html">Classifica</a><a href="giocatori.html">Giocatori</a><a href="impostazioni.html" aria-current="page">Impostazioni</a></nav><span class="save-state" id="saveState" data-kind="ok">Pronto</span></div>
+      </header>
+      <section class="top"><div class="eyebrow">Configurazione</div><h1 class="title">Impostazioni</h1></section>
+      <div id="content"></div>`;
+
+    function render() {
+      const first = TB.firstRoundNumber(state), rounds = state.rounds.length;
+      const current = state.rounds.find(r => r.id === state.currentRoundId) || state.rounds[state.rounds.length - 1];
+      $('#content').innerHTML = `
+        <section class="setting">
+          <h2>Numero della giornata</h2>
+          <p>Toto Bar conta le giornate a partire da questo numero. Se il vostro totocalcio è già iniziato, scrivi il numero della prima giornata gestita con Toto Bar: le successive seguono in ordine.</p>
+          <form class="row" id="firstForm" novalidate>
+            <div class="field" style="margin:0"><label class="label" for="firstRound">Prima giornata</label><input class="input" id="firstRound" type="number" inputmode="numeric" min="1" max="999" value="${first}"></div>
+            <button class="btn btn-primary" type="submit">Salva</button>
+          </form>
+          <div class="hint" id="firstHint">${rounds ? `Con questo numero la giornata ${current && current.status === 'open' ? 'in corso' : 'più recente'} è la <b>${esc(String(current.number))}</b>.` : 'Ancora nessuna giornata: la prima schedina sarà la giornata ' + first + '.'}</div>
+        </section>`;
+      $('#firstForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const v = Number.parseInt($('#firstRound').value, 10), hint = $('#firstHint');
+        if (!Number.isInteger(v) || v < 1 || v > 999) { hint.className = 'hint error'; hint.textContent = 'Scrivi un numero tra 1 e 999.'; return; }
+        state.firstRound = v;
+        state = TB.normalizeState(state);
+        saver.schedule();
+        render();
+        $('#firstHint').className = 'hint ok';
+      });
+    }
+
+    async function reload() { try { state = await TB.loadState(); render(); } catch {} }
+
+    (async function init() {
+      try { await TB.loadSession(); state = await TB.loadState(); }
+      catch { $('#content').innerHTML = `<div class="notice error"><i></i><span><strong>Toto Bar non risponde.</strong> Controlla che il programma sia acceso (icona vicino all'orologio) e ricarica la pagina.</span></div>`; return; }
+      if (TB.session && TB.session.admin === false) { $('#content').innerHTML = `<div class="notice warn"><i></i><span><strong>Impostazioni disponibili solo sul PC del bar.</strong></span></div>`; return; }
+      render();
+      TB.connectSync(m => { if (m.type === 'state-changed' && m.version > TB.version && !saver.pending && document.activeElement !== $('#firstRound')) reload(); });
+    })();
+  })();
+  </script>
+</body>
+</html>

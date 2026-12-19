@@ -26,7 +26,8 @@
     if (layouts.has(key)) return layouts.get(key);
     const host = document.createElement('div');
     host.setAttribute('aria-hidden', 'true');
-    host.style.cssText = 'position:absolute;left:-12000px;top:0;pointer-events:none';
+    // stesso carattere e interlinea della pagina di stampa, qualunque sia la pagina che misura
+    host.style.cssText = 'position:absolute;left:-12000px;top:0;pointer-events:none;font:15px/1.55 var(--sans);letter-spacing:normal';
     host.innerHTML = `<section class="paper" data-per-page="${perPage}">${TB.ticketHtml(round, 1, perPage)}</section>`;
     document.body.appendChild(host);
     try {
@@ -315,7 +316,8 @@
       const sh = shifts[ri], mv = r => ({ x: r.x + sh.dx, y: r.y + sh.dy, w: r.w, h: r.h });
       const boxes = row.boxes.map(mv), paper = paperLevel(im, H, { x: boxes[0].x, y: boxes[0].y, w: boxes[2].x + boxes[2].w - boxes[0].x, h: boxes[0].h });
       const ink = boxes.map(b => boxInk(im, H, b, paper, 0.16));
-      const s = mv(row.score), sc = boxInk(im, H, { x: s.x + s.w * 0.42, y: s.y - s.h * 0.35, w: s.w * 0.58, h: s.h * 1.0 }, paper, 0.02, 48, 20, 0.78);
+      const s = mv(row.score), up = ri === 0 ? 0 : 0.35; // sopra la prima riga c'e' la linea nera dell'intestazione
+      const sc = boxInk(im, H, { x: s.x + s.w * 0.42, y: s.y - s.h * up, w: s.w * 0.58, h: s.h * (0.65 + up) }, paper, 0.02, 48, 20, 0.78);
       return { ink, score: sc, fit: sh.v, shift: sh, paper };
     });
     if (rows.some(r => r.ink.some(x => !x) || !r.score)) return null;

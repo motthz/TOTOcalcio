@@ -118,7 +118,7 @@
       $('#app').innerHTML = `
         <header class="mast">
           <a class="brand" href="index.html"><div class="mark" aria-hidden="true">⚽</div><div class="brandname">TOTO BAR<small>GESTIONE INTERNA</small></div></a>
-          <div class="mast-right"><nav class="nav" aria-label="Sezioni"><a href="index.html">Schedina</a><a href="partecipanti.html" aria-current="page">Classifica</a><a href="giocatori.html">Giocatori</a></nav><span class="save-state" id="saveState" data-kind="ok">Pronto</span></div>
+          <div class="mast-right"><nav class="nav" aria-label="Sezioni"><a href="index.html">Schedina</a><a href="partecipanti.html" aria-current="page">Classifica</a><a href="giocatori.html">Giocatori</a><a href="impostazioni.html">Impostazioni</a></nav><span class="save-state" id="saveState" data-kind="ok">Pronto</span></div>
         </header>
         <section class="top"><div><div class="eyebrow">Giocatori e punteggi</div><h1 class="title">La classifica</h1><p class="lead">Registra le schedine, controlla i pronostici e segui i punti con i risultati reali.</p></div>
           <div class="switch" role="tablist" aria-label="Vista classifica"><button id="weekTab" type="button" role="tab" aria-selected="true">Giornata</button><button id="totalTab" type="button" role="tab" aria-selected="false">Totale</button></div></section>
@@ -144,7 +144,7 @@
 
       function renderNotices() {
         const out = [], r = currentRound();
-        if (!state.participants.length) out.push(`<div class="notice warn"><i></i><span><strong>Nessun giocatore registrato.</strong> Aggiungili nella sezione <a href="giocatori.html" style="color:var(--accent)">Giocatori</a>: compariranno tutti qui in classifica.</span></div>`);
+        if (!state.participants.length) out.push(`<div class="notice warn"><i></i><span><strong>Nessun giocatore registrato.</strong> Aggiungili nella sezione <a href="giocatori.html" style="color:var(--accent)">Giocatori</a><a href="impostazioni.html">Impostazioni</a>: compariranno tutti qui in classifica.</span></div>`);
         if (!playedRounds().length) out.push(`<div class="notice"><i></i><span>Nessuna giornata ancora pronta. Scegli le 14 partite nella <a href="index.html" style="color:var(--accent)">Schedina</a>.</span></div>`);
         if (r && editable(r)) {
           const missing = state.participants.filter(p => !r.tickets[p.id]).length;
@@ -195,7 +195,7 @@
           const m = s.perMatch[i], pick = ticket.picks[i];
           const picks = ['1', 'X', '2'].map(x => { const cls = pick === x ? 'selected' + (m.state === 'hit' ? ' hit' : m.state === 'miss' ? ' miss' : '') : ''; return canEdit ? `<button class="pick ${cls}" type="button" data-pick="${x}" data-index="${i}" aria-pressed="${pick === x}" aria-label="Partita ${i + 1}: ${x}">${x}</button>` : `<span class="pick ${cls}">${x}</span>`; }).join('');
           const isBonus = ticket.bonus === i, bonusHit = isBonus && s.bonusHit;
-          const bonus = `<${canEdit ? 'button type="button" data-bonus="' + i + '"' : 'span'} class="bonus-toggle ${isBonus ? (bonusHit ? 'hit' : 'chosen') : ''}" title="${isBonus ? 'Partita bonus' : 'Scegli come bonus'}" aria-pressed="${isBonus}">${isBonus ? '★' : '☆'}</${canEdit ? 'button' : 'span'}>` + (isBonus ? (canEdit ? `<span class="score-in"><input type="number" inputmode="numeric" min="0" max="30" value="${TB.validScore(ticket.score) ? ticket.score[0] : ''}" data-score="0" aria-label="Gol in casa"><b>:</b><input type="number" inputmode="numeric" min="0" max="30" value="${TB.validScore(ticket.score) ? ticket.score[1] : ''}" data-score="1" aria-label="Gol in trasferta"></span>` : `<span class="score-in">${TB.validScore(ticket.score) ? ticket.score.join(':') : '—'}</span>`) : '');
+          const bonus = `<${canEdit ? 'button type="button" data-bonus="' + i + '"' : 'span'} class="bonus-toggle ${isBonus ? (bonusHit ? 'hit' : 'chosen') : ''}" title="${isBonus ? 'Partita bonus' : 'Scegli come bonus'}" aria-pressed="${isBonus}">${isBonus ? '★' : '☆'}</${canEdit ? 'button' : 'span'}>` + (isBonus ? (canEdit ? `<span class="score-in"><input type="number" inputmode="numeric" min="0" max="30" value="${Array.isArray(ticket.score) && Number.isInteger(ticket.score[0]) ? ticket.score[0] : ''}" data-score="0" aria-label="Gol in casa"><b>:</b><input type="number" inputmode="numeric" min="0" max="30" value="${Array.isArray(ticket.score) && Number.isInteger(ticket.score[1]) ? ticket.score[1] : ''}" data-score="1" aria-label="Gol in trasferta"></span>` : `<span class="score-in">${TB.validScore(ticket.score) ? ticket.score.join(':') : '—'}</span>`) : '');
           return `<div class="ticket-row ${m.state === 'hit' ? 'hit' : m.state === 'void' ? 'void' : ''}"><span class="match-no">${pad(i + 1, 2)}</span><div class="match-info" style="min-width:0"><div class="match-league">${esc(f.league)}</div><div class="match-name">${esc(f.home)} — ${esc(f.away)}</div></div><div class="result">${resultCell(f)}</div><div class="picks">${picks}</div><div class="bonus-cell">${bonus}</div></div>`;
         }).join('');
         const missingPicks = ticket.picks.filter(x => !['1', 'X', '2'].includes(x)).length;
@@ -239,7 +239,7 @@
         const ticket = r.tickets[selectedId];
         $$('[data-pick]').forEach(b => b.addEventListener('click', () => { ticket.picks[Number(b.dataset.index)] = b.dataset.pick; ticket.updatedAt = new Date().toISOString(); persist(); render(); }));
         $$('[data-bonus]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.bonus); if (ticket.bonus !== i) { ticket.bonus = i; ticket.score = [null, null]; } persist(); render(); setTimeout(() => $('[data-score="0"]')?.focus(), 0); }));
-        $$('[data-score]').forEach(input => input.addEventListener('change', () => { const v = Number.parseInt(input.value, 10); if (!Array.isArray(ticket.score)) ticket.score = [null, null]; ticket.score[Number(input.dataset.score)] = Number.isInteger(v) && v >= 0 && v <= 30 ? v : null; persist(); render(); }));
+        $$('[data-score]').forEach(input => input.addEventListener('change', () => { const v = Number.parseInt(input.value, 10); if (!Array.isArray(ticket.score)) ticket.score = [null, null]; const k = Number(input.dataset.score); ticket.score[k] = Number.isInteger(v) && v >= 0 && v <= 30 ? v : null; persist(); render(); if (k === 0 && ticket.score[0] !== null && ticket.score[1] === null) $('[data-score="1"]')?.focus(); }));
         $('[data-new-ticket]')?.addEventListener('click', () => { r.tickets[selectedId] = { picks: Array(14).fill(''), bonus: -1, score: [null, null], source: 'manuale', updatedAt: new Date().toISOString() }; persist(); render(); });
         $('[data-phone]')?.addEventListener('click', showQr);
         $('[data-delete-ticket]')?.addEventListener('click', async () => {

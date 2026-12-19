@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Toto Bar - prova lettura schedine</title><link rel="stylesheet" href="../style.css">
-<style>body{padding:16px;font:14px system-ui}pre{white-space:pre-wrap}img{max-width:100%}</style></head>
+<style>body{padding:16px}pre{white-space:pre-wrap}img{max-width:100%}</style></head>
 <body>
 <h1>Prova lettura schedine</h1>
 <p>Legge le foto di prova in <code>dev/foto-prova</code> e confronta con i segni veri. Puoi anche scegliere una foto: <input type="file" accept="image/*" id="f"></p>
@@ -12,7 +12,8 @@
 const codes = 'EMP SAM MIL COM LIV TOT ROM JUV FIO BOL ALB MLL VEN MON TOR CAG CEL ATM PAL ENT ARS MAN GEN UDI ATA NAP CDS VSC'.split(' ');
 const round = { id: '2026-12-20', number: 1, date: '2026-12-20', fixtures: Array.from({ length: 14 }, (_, i) => ({ home: codes[2 * i], away: codes[2 * i + 1], homeCode: codes[2 * i], awayCode: codes[2 * i + 1], league: 'Serie A' })) };
 // Segni veri (letti a occhio) e riga del bonus (0 = prima partita).
-const samples = { 'foto-prova/foglio-4-schedine.jpg': { 5: ['112XX12X12X1X2', 4], 6: ['1XXX1X2X1X212X', 12], 7: ['1X2X1X2XX1X2X1', 9], 8: ['1XX2X1X2X1X2XX', 5] } };
+// Le foto devono essere della schedina attuale: la lettura misura la schedina com'e' stampata oggi.
+const samples = {};
 async function check(src, truth) {
   const img = new Image(); img.src = src; await img.decode();
   const r = TBOmr.scan(img, round);
@@ -29,7 +30,7 @@ async function check(src, truth) {
 (async () => {
   const out = [];
   for (const [src, truth] of Object.entries(samples)) out.push(await check(src, truth));
-  document.getElementById('out').textContent = out.join('\n\n');
+  document.getElementById('out').textContent = out.join('\n\n') || 'Nessuna foto di prova: scegline una.';
 })();
 document.getElementById('f').addEventListener('change', async e => { const f = e.target.files[0]; if (f) document.getElementById('out').textContent = await check(URL.createObjectURL(f), null); });
 </script>
