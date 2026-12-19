@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toto Bar - prova lettura schedine</title><link rel="stylesheet" href="../style.css">
+<style>body{padding:16px;font:14px system-ui}pre{white-space:pre-wrap}img{max-width:100%}</style></head>
+<body>
+<h1>Prova lettura schedine</h1>
+<p>Legge le foto di prova in <code>dev/foto-prova</code> e confronta con i segni veri. Puoi anche scegliere una foto: <input type="file" accept="image/*" id="f"></p>
+<pre id="out">…</pre><img id="prev" alt="">
+<script src="../qrcodegen.js"></script><script src="../jsQR.js"></script><script src="../app.js"></script><script src="../omr.js"></script>
+<script>
+// Partite della giornata stampata sulle foto di prova (servono solo per misurare la schedina).
+const codes = 'EMP SAM MIL COM LIV TOT ROM JUV FIO BOL ALB MLL VEN MON TOR CAG CEL ATM PAL ENT ARS MAN GEN UDI ATA NAP CDS VSC'.split(' ');
+const round = { id: '2026-12-20', number: 1, date: '2026-12-20', fixtures: Array.from({ length: 14 }, (_, i) => ({ home: codes[2 * i], away: codes[2 * i + 1], homeCode: codes[2 * i], awayCode: codes[2 * i + 1], league: 'Serie A' })) };
+// Segni veri (letti a occhio) e riga del bonus (0 = prima partita).
+const samples = { 'foto-prova/foglio-4-schedine.jpg': { 5: ['112XX12X12X1X2', 4], 6: ['1XXX1X2X1X212X', 12], 7: ['1X2X1X2XX1X2X1', 9], 8: ['1XX2X1X2X1X2XX', 5] } };
+async function check(src, truth) {
+  const img = new Image(); img.src = src; await img.decode();
+  const r = TBOmr.scan(img, round);
+  document.getElementById('prev').src = r.canvas.toDataURL('image/jpeg', .8);
+  let ok = 0, wrong = 0, empty = 0;
+  const lines = r.tickets.map(t => {
+    const want = truth && truth[t.number];
+    const got = (t.picks || []).map(p => p || '?').join('');
+    if (want && t.picks) t.picks.forEach((p, i) => { if (!p) empty++; else if (p === want[0][i]) ok++; else wrong++; });
+    return `N. ${t.number ?? '???'} (${t.perPage} per foglio)  letti ${got}${want ? '  veri ' + want[0] : ''}  bonus ${t.bonus}${want ? ' (vero ' + want[1] + ')' : ''}`;
+  });
+  return `${src}: ${r.tickets.length} schedine in ${r.ms} ms ${JSON.stringify(TBOmr.last.ms)}\n` + lines.join('\n') + (truth ? `\nGiusti ${ok}, sbagliati ${wrong}, da completare ${empty}` : '');
+}
+(async () => {
+  const out = [];
+  for (const [src, truth] of Object.entries(samples)) out.push(await check(src, truth));
+  document.getElementById('out').textContent = out.join('\n\n');
+})();
+document.getElementById('f').addEventListener('change', async e => { const f = e.target.files[0]; if (f) document.getElementById('out').textContent = await check(URL.createObjectURL(f), null); });
+</script>
+</body></html>
