@@ -14,12 +14,15 @@ jobs:
       - name: Scarica campioni ESPN
         run: |
           mkdir -p dev/campioni-espn
-          for lg in ita.1 ita.2 eng.1 eng.2 esp.1 esp.2 ger.1 ger.2 fra.1 por.1 ned.1 tur.1; do
-            for d in 20261219-20261220 20261213-20261214; do
-              curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/soccer/$lg/scoreboard?dates=$d&limit=200" -o dev/campioni-espn/$lg-$d.json || true
-            done
-          done
-          ls -la dev/campioni-espn
+          rm -f dev/campioni-espn/*
+          get() { curl -s --compressed -m 30 -A "Mozilla/5.0 TotoBar" -w "HTTP %{http_code}" "$2" -o "dev/campioni-espn/$1" > "dev/campioni-espn/$1.status" || true; }
+          get ita1-oggi.json "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard"
+          get ita1-20261220.json "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261220"
+          get ita1-range.json "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261219-20261220"
+          get ita1-20261214.json "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261214"
+          get ita2-20261220.json "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.2/scoreboard?dates=20261220"
+          get eng1-20261220.json "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261220"
+          for f in dev/campioni-espn/*.status; do echo "$f $(cat $f)"; done
       - name: Salva nel branch
         run: |
           git config user.name "github-actions"
