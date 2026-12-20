@@ -18,6 +18,41 @@
   ];
   const LEAGUE_BY_CODE = Object.fromEntries(LEAGUES.map(l => [l.code, l]));
 
+  const COUNTRIES = [
+    { code: 'IT', name: 'Italia', svg: '<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ce2b37"/>' },
+    { code: 'ENG', name: 'Inghilterra', svg: '<rect width="24" height="16" fill="#fff"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="4"/>' },
+    { code: 'WAL', name: 'Galles', svg: '<rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#00ab39"/><path d="m8 14 1-3-2-2 3 1 1-4 2 3 3-2-1 3 4 1-3 2 2 3-4-1-2 2-1-3-3 1z" fill="#d30731"/>' },
+    { code: 'ES', name: 'Spagna', svg: '<rect width="24" height="4" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/><rect y="12" width="24" height="4" fill="#aa151b"/>' },
+    { code: 'AD', name: 'Andorra', svg: '<rect width="8" height="16" fill="#10069f"/><rect x="8" width="8" height="16" fill="#fedd00"/><rect x="16" width="8" height="16" fill="#d0103a"/>' },
+    { code: 'DE', name: 'Germania', svg: '<rect width="24" height="5.34" fill="#000"/><rect y="5.33" width="24" height="5.34" fill="#dd0000"/><rect y="10.66" width="24" height="5.34" fill="#ffce00"/>' },
+    { code: 'FR', name: 'Francia', svg: '<rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ed2939"/>' },
+    { code: 'PT', name: 'Portogallo', svg: '<rect width="10" height="16" fill="#006600"/><rect x="10" width="14" height="16" fill="#ff0000"/>' },
+    { code: 'NL', name: 'Paesi Bassi', svg: '<rect width="24" height="5.34" fill="#ae1c28"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#21468b"/>' },
+    { code: 'TR', name: 'Turchia', svg: '<rect width="24" height="16" fill="#e30a17"/><circle cx="9" cy="8" r="5" fill="#fff"/><circle cx="11" cy="8" r="4" fill="#e30a17"/><path d="m16 5 .8 2.2 2.3.1-1.8 1.4.7 2.2-2-1.3-1.9 1.3.7-2.2-1.8-1.4 2.3-.1z" fill="#fff"/>' }
+  ];
+  const COUNTRY_BY_CODE = Object.fromEntries(COUNTRIES.map(country => [country.code, country]));
+  const LEAGUE_COUNTRY = {
+    'ita.1': 'IT', 'ita.2': 'IT', 'eng.1': 'ENG', 'eng.2': 'ENG',
+    'esp.1': 'ES', 'esp.2': 'ES', 'ger.1': 'DE', 'ger.2': 'DE',
+    'fra.1': 'FR', 'por.1': 'PT', 'ned.1': 'NL', 'tur.1': 'TR'
+  };
+  const CLUB_COUNTRY = {
+    'cardiff city': 'WAL', 'swansea city': 'WAL', 'wrexham': 'WAL',
+    'newport county': 'WAL', 'merthyr town': 'WAL', 'fc andorra': 'AD'
+  };
+
+  function countryForTeam(team, leagueCode, selectedCountry) {
+    const selected = COUNTRY_BY_CODE[String(selectedCountry || '').toUpperCase()];
+    if (selected) return selected.code;
+    const name = (typeof team === 'string' ? team : teamName(team)).trim().toLocaleLowerCase('it');
+    return (leagueCode && CLUB_COUNTRY[name]) || LEAGUE_COUNTRY[leagueCode] || '';
+  }
+
+  function countryFlag(countryCode) {
+    const country = COUNTRY_BY_CODE[countryCode];
+    return country ? `<svg class="t-flag" viewBox="0 0 24 16" role="img" aria-label="${esc(country.name)}" title="${esc(country.name)}">${country.svg}</svg>` : '';
+  }
+
   // Nomi come li conosce un cliente italiano.
   const TEAM_ALIASES = {
     'Internazionale': 'Inter', 'Inter Milan': 'Inter', 'AC Milan': 'Milan', 'AS Roma': 'Roma', 'SS Lazio': 'Lazio',
@@ -185,6 +220,8 @@
         league: league ? league.name : code,
         home: teamName(home.team),
         away: teamName(away.team),
+        homeCountry: countryForTeam(home.team, code),
+        awayCountry: countryForTeam(away.team, code),
         homeCode: cleanCode(home.team && home.team.abbreviation) || makeCode(teamName(home.team)),
         awayCode: cleanCode(away.team && away.team.abbreviation) || makeCode(teamName(away.team)),
         kickoff: event.date || competition.date || null,
@@ -334,12 +371,16 @@
 
   /* ---------- Schedina stampata (usata dalla stampa e dal telefono per misurarla) ---------- */
   function ticketHtml(round, number, perPage) {
-    const rows = round.fixtures.map((f, i) => `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m">${esc(f.home)}<i>–</i>${esc(f.away)}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`).join('');
+    const rows = round.fixtures.map((f, i) => {
+      const homeFlag = countryFlag(countryForTeam(f.home, f.leagueCode, f.homeCountry));
+      const awayFlag = countryFlag(countryForTeam(f.away, f.leagueCode, f.awayCountry));
+      return `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m">${homeFlag}${esc(f.home)}<i>–</i>${awayFlag}${esc(f.away)}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`;
+    }).join('');
     return `<article class="t"><i class="t-f t-f1"></i><i class="t-f t-f2"></i><i class="t-f t-f3"></i><i class="t-f t-f4"></i><header class="t-head"><div><div class="t-title">TOTO BAR</div><div class="t-date">Giornata ${round.number} · ${esc(parseIso(round.date).toLocaleDateString('it-IT'))}</div></div><div class="t-no">N. ${pad(number)}</div><div class="t-qr">${qrSvg(ticketCode(round.id, number, perPage), { label: 'Codice schedina ' + pad(number) })}</div></header>${rows}<footer class="t-foot">Segna 1, X o 2 · Bonus: scrivi il risultato esatto accanto alla ☆ di una sola partita</footer></article>`;
   }
 
   window.TB = {
-    LEAGUES, LEAGUE_BY_CODE, TEAM_WEIGHT, esc, pad, $, $$,
+    LEAGUES, LEAGUE_BY_CODE, TEAM_WEIGHT, COUNTRIES, countryForTeam, esc, pad, $, $$,
     isoDate, parseIso, nextSunday, addDays, compact, longDate, shortDate, capital, kickoffLabel,
     get session() { return session; }, get version() { return version; }, phoneCode, loadSession, loadState, saveState, createSaver, emptyState, normalizeState, firstRoundNumber, ConflictError,
     fetchLeague, parseScoreboard, makeCode, cleanCode, teamCode, outcome, validScore, ticketScore, totals, rankPositions,

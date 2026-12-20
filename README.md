@@ -15,7 +15,7 @@ Per aggiornare basta rifare l'installazione con il nuovo ZIP: i dati non vengono
 ## Uso della settimana
 
 1. **Giocatori**: inserisci i giocatori con il loro numero (unico) e gli eventuali punti già fatti.
-2. **Schedina**: Toto Bar scarica le partite reali della domenica e propone le 14 partite (prima Serie A e Serie B, poi le squadre più note e due partite estere di nicchia). Puoi togliere, aggiungere o inserire a mano una partita. Si stampa una schedina per ogni giocatore, sempre della stessa misura (un ottavo di A4), con numero, nomi delle squadre e codice QR.
+2. **Schedina**: Toto Bar scarica le partite reali della domenica e propone le 14 partite (prima Serie A e Serie B, poi le squadre più note e due partite estere di nicchia). Puoi togliere, aggiungere o inserire a mano una partita. Per le partite inserite a mano puoi indicare facoltativamente il paese di ciascuna squadra: lasciandolo vuoto la partita viene comunque aggiunta, senza bandiera. Per le partite ESPN il paese viene dedotto dal campionato, con eccezioni note per i club gallesi e andorrani. Si stampa una schedina per ogni giocatore, sempre della stessa misura (un ottavo di A4), con numero, nomi e bandiere delle squadre e codice QR.
 3. **Classifica**: premi “Collega il telefono” e inquadra il QR con il telefono (stessa rete Wi-Fi). Dal telefono fotografa la schedina, o il foglio intero: ogni schedina nella foto viene trovata dai segni neri agli angoli, il numero si legge dal codice QR e i segni 1, X, 2 e la partita bonus vengono letti dalla penna. Con più schedine nella stessa foto si passano una dopo l'altra e si inviano senza aspettare la conferma del banco. Le partite non sicure restano evidenziate da controllare; il risultato del bonus si scrive a mano. Controlla sempre i segni prima di inviare. Al banco arriva la proposta con la foto: “Conferma e salva”. Le schedine si possono anche inserire a mano dal PC.
 4. I **risultati** arrivano da soli ogni 3 minuti mentre la classifica è aperta. “Risultati a mano” serve per correggerli o per le partite inserite a mano.
 5. Quando tutto è finito, **Chiudi giornata**: i pronostici diventano definitivi e si può preparare la schedina della settimana dopo.
@@ -40,7 +40,7 @@ Dal servizio pubblico e gratuito di ESPN (nessun abbonamento né chiave). Campio
 
 ## Per chi sviluppa
 
-La GitHub Action `Compila e prova Toto Bar` compila `TotoBar.exe` con il compilatore di .NET Framework presente in Windows, esegue le prove del server (`TotoBar.IntegrationProbe.cs`) e prepara lo ZIP. Avviandola a mano con “Pubblica” crea una pre-release con lo ZIP.
+La GitHub Action `Compila e prova Toto Bar` compila `TotoBar.exe` con il compilatore di .NET Framework presente in Windows, esegue le prove del server (`TotoBar.IntegrationProbe.cs`) e prepara lo ZIP. Avviandola a mano con “Pubblica” crea una release stabile con lo ZIP per i clienti.
 
 Compilazione a mano su Windows:
 

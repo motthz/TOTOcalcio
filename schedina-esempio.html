@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schedina di esempio — Toto Bar</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body{min-height:100vh;background:#191a18;color:#e7e3da;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+    .demo{width:min(900px,100%);margin:0 auto;padding:32px 24px 64px}
+    .demo h1{font:400 36px/1.1 Georgia,"Times New Roman",serif;margin:0 0 8px}
+    .demo p{color:#b0ada4;margin:0 0 18px}
+    .warning{display:inline-block;border:1px solid #d18a67;color:#e7e3da;padding:7px 10px;margin-bottom:32px;font:11px Consolas,monospace;letter-spacing:.04em}
+    .ticket-stage{width:142.5mm;height:102mm;margin:0 auto}
+    .ticket-stage .t{width:95mm;height:68mm;background:#fff;color:#111;transform:scale(1.5);transform-origin:top left}
+    @media(max-width:700px){.demo{padding:24px 16px}.demo h1{font-size:30px}.ticket-stage{margin-left:0;transform:scale(.88);transform-origin:top left;margin-bottom:-15mm}}
+    @media print{body{background:#fff!important}.demo{padding:0}.demo h1,.demo p,.warning{display:none}.ticket-stage{width:95mm;height:68mm;margin:0;transform:none}.ticket-stage .t{transform:none}}
+  </style>
+</head>
+<body>
+  <main class="demo">
+    <h1>Schedina di esempio</h1>
+    <p>Anteprima del formato della schedina stampabile della versione attuale.</p>
+    <div class="warning">ESEMPIO GRAFICO · PARTITE NON VERIFICATE · NON VALIDA PER GIOCARE</div>
+    <div class="ticket-stage" id="ticket"></div>
+  </main>
+  <script src="qrcodegen.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const fixtures = [
+      { home: 'Fiorentina', away: 'Bologna', leagueCode: 'ita.1' },
+      { home: 'Torino', away: 'Cagliari', leagueCode: 'ita.1' },
+      { home: 'Venezia', away: 'Monza', leagueCode: 'ita.1' },
+      { home: 'Catanzaro', away: 'Arezzo', leagueCode: 'ita.2' },
+      { home: 'Genoa', away: 'Udinese', leagueCode: 'ita.1' },
+      { home: 'Palermo', away: 'Virtus Entella', leagueCode: 'ita.2' },
+      { home: 'Brighton', away: 'Ipswich', leagueCode: 'eng.1' },
+      { home: 'Nottingham Forest', away: 'Everton', leagueCode: 'eng.1' },
+      { home: 'Sunderland', away: 'Crystal Palace', leagueCode: 'eng.1' },
+      { home: 'Arsenal', away: 'Manchester United', leagueCode: 'eng.1' },
+      { home: 'Celta Vigo', away: 'Atlético Madrid', leagueCode: 'esp.1' },
+      { home: 'Freiburg', away: 'Stuttgart', leagueCode: 'ger.1' },
+      { home: 'PSV Eindhoven', away: 'PEC Zwolle', leagueCode: 'ned.1' },
+      { home: 'Nacional', away: 'Moreirense', leagueCode: 'por.1' }
+    ];
+    const round = { id: '2026-12-20', number: 1, date: '2026-12-20', fixtures };
+    document.querySelector('#ticket').innerHTML = TB.ticketHtml(round, 1, 8);
+  </script>
+</body>
+</html>

@@ -88,6 +88,8 @@
             <div class="manual-grid">
               <div class="field"><label for="manualHome">Squadra in casa</label><input class="input" id="manualHome" maxlength="60" autocomplete="off"></div>
               <div class="field"><label for="manualAway">Squadra in trasferta</label><input class="input" id="manualAway" maxlength="60" autocomplete="off"></div>
+              <div class="field"><label for="manualHomeCountry">Paese squadra in casa (facoltativo)</label><select class="select" id="manualHomeCountry"></select></div>
+              <div class="field"><label for="manualAwayCountry">Paese squadra in trasferta (facoltativo)</label><select class="select" id="manualAwayCountry"></select></div>
               <div class="field"><label for="manualLeague">Campionato</label><input class="input" id="manualLeague" maxlength="40" placeholder="Facoltativo"></div>
               <div class="field"><label for="manualTime">Giorno e ora</label><input class="input" id="manualTime" type="datetime-local"></div>
             </div>
@@ -118,6 +120,9 @@
   (function () {
     'use strict';
     const { esc, pad, $, $$ } = TB;
+    const countryOptions = `<option value="">Paese non specificato</option>${TB.COUNTRIES.map(country => `<option value="${country.code}">${esc(country.name)}</option>`).join('')}`;
+    $('#manualHomeCountry').innerHTML = countryOptions;
+    $('#manualAwayCountry').innerHTML = countryOptions;
     let state = TB.emptyState();
     let round = null;          // giornata aperta che si sta preparando
     let pool = [];             // partite reali disponibili
@@ -183,7 +188,7 @@
       renderAll();
     }
 
-    const fromEvent = e => ({ key: 'e' + e.eventId, eventId: e.eventId, leagueCode: e.leagueCode, league: e.league, home: e.home, away: e.away, homeCode: e.homeCode, awayCode: e.awayCode, kickoff: e.kickoff, manual: false, postponed: e.state === 'postponed', result: null });
+    const fromEvent = e => ({ key: 'e' + e.eventId, eventId: e.eventId, leagueCode: e.leagueCode, league: e.league, home: e.home, away: e.away, homeCountry: e.homeCountry, awayCountry: e.awayCountry, homeCode: e.homeCode, awayCode: e.awayCode, kickoff: e.kickoff, manual: false, postponed: e.state === 'postponed', result: null });
 
     function popularity(e) { return (TB.TEAM_WEIGHT[e.home] || 1) + (TB.TEAM_WEIGHT[e.away] || 1); }
     function weightedPick(items, weight) {
@@ -381,7 +386,7 @@
       if (round.fixtures.some(f => sameMatch(f, candidate))) return fail('Questa partita è già nella schedina.');
       const real = pool.find(x => sameMatch(x, candidate));
       if (real) { msg.textContent = 'Questa partita è nell’elenco reale: cercala qui sopra per avere orario e risultato automatici.'; msg.className = 'form-msg error'; $('#matchSearch').value = home; renderPool(); return; }
-      round.fixtures.push({ key: 'm' + Date.now().toString(36), eventId: null, leagueCode: null, league, home, away, homeCode: TB.makeCode(home), awayCode: TB.makeCode(away), kickoff: when ? new Date(when).toISOString() : null, manual: true, postponed: false, result: null });
+      round.fixtures.push({ key: 'm' + Date.now().toString(36), eventId: null, leagueCode: null, league, home, away, homeCountry: $('#manualHomeCountry').value, awayCountry: $('#manualAwayCountry').value, homeCode: TB.makeCode(home), awayCode: TB.makeCode(away), kickoff: when ? new Date(when).toISOString() : null, manual: true, postponed: false, result: null });
       round.fixtures.sort(byKickoff); round.autoProposal = false;
       e.target.reset(); msg.textContent = 'Partita aggiunta. Il risultato andrà inserito a mano nella Classifica.'; msg.className = 'form-msg ok';
       persist(); renderAll();
