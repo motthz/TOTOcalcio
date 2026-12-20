@@ -2,6 +2,7 @@ name: Compila e prova Toto Bar
 on:
   push:
     branches: [main, 'claude/**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -44,17 +45,21 @@ jobs:
           $files = 'TotoBar.exe','index.html','partecipanti.html','giocatori.html','impostazioni.html','app.js','omr.js','style.css','qrcodegen.js','jsQR.js','TotoBar.ico','README.md','Installa-TotoBar.bat','Installa-TotoBar.ps1','Avvia-TotoBar.bat'
           New-Item -ItemType Directory -Force -Path pacchetto\TotoBar | Out-Null
           foreach ($f in $files) { if (Test-Path $f) { Copy-Item $f pacchetto\TotoBar\ } }
-          Compress-Archive -Path pacchetto\TotoBar\* -DestinationPath TotoBar-1.1.0.zip -Force
+          $version = '1.1.0'
+          if ($env:GITHUB_REF -match '^refs/tags/v(\d+\.\d+\.\d+)$') { $version = $Matches[1] }
+          Compress-Archive -Path pacchetto\TotoBar\* -DestinationPath "TotoBar-$version.zip" -Force
           Get-ChildItem pacchetto\TotoBar | Format-Table Name, Length
       - uses: actions/upload-artifact@v4
         with:
-          name: TotoBar-1.1.0
+          name: TotoBar-${{ github.ref_name }}
           path: pacchetto/TotoBar
       - name: Pubblica release stabile
-        if: github.event_name == 'workflow_dispatch' && inputs.pubblica
+        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.pubblica)
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "v1.1.0"
-          gh release create $tag TotoBar-1.1.0.zip --target $env:GITHUB_SHA --title "Toto Bar 1.1.0" --notes "Bandiere nazionali accanto alle squadre sulla schedina e scelta facoltativa del paese per le partite inserite a mano. Estrai lo ZIP e fai doppio clic su Installa-TotoBar.bat."
+          $version = '1.1.0'
+          if ($env:GITHUB_REF -match '^refs/tags/v(\d+\.\d+\.\d+)$') { $version = $Matches[1] }
+          $tag = "v$version"
+          gh release create $tag "TotoBar-$version.zip" --target $env:GITHUB_SHA --title "Toto Bar $version" --notes "Bandiere nazionali accanto alle squadre sulla schedina e scelta facoltativa del paese per le partite inserite a mano. Estrai lo ZIP e fai doppio clic su Installa-TotoBar.bat."
