@@ -361,22 +361,67 @@
     for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) if (qr.getModule(x, y)) d += `M${x + border} ${y + border}h1v1h-1z`;
     return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(label)}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
   }
-  // Il codice contiene giornata, numero e formato di stampa (schedine per foglio):
-  // il formato serve al telefono per sapere dove sono le caselle.
-  const ticketCode = (roundId, number, perPage) => `TOTOBAR|${roundId}|${pad(number)}` + (perPage ? `|${perPage}` : '');
+  function ticketSheetLayout(perPage, orientation = 'portrait', fixedScale) {
+    const count = [1, 2, 4, 8].includes(Number(perPage)) ? Number(perPage) : 1;
+    const direction = orientation === 'landscape' ? 'landscape' : 'portrait';
+    const pageWidth = direction === 'landscape' ? 297 : 210;
+    const pageHeight = direction === 'landscape' ? 210 : 297;
+    const margin = 8, gap = 3, baseWidth = 95, baseHeight = 68;
+    const availableWidth = pageWidth - margin * 2, availableHeight = pageHeight - margin * 2;
+    let best = null;
+    for (let columns = 1; columns <= count; columns++) {
+      const rows = Math.ceil(count / columns);
+      const scale = Math.floor(Math.min(
+        (availableWidth - gap * (columns - 1)) / (baseWidth * columns),
+        (availableHeight - gap * (rows - 1)) / (baseHeight * rows)
+      ) * 10000) / 10000;
+      if (!best || scale > best.scale) best = { columns, rows, scale };
+    }
+    const scale = Number.isFinite(fixedScale) && fixedScale > 0 ? fixedScale : best.scale;
+    return {
+      perPage: count, orientation: direction, pageWidth, pageHeight, margin, gap,
+      columns: best.columns, rows: best.rows, scale,
+      cardWidth: baseWidth * scale, cardHeight: baseHeight * scale
+    };
+  }
+
+  function ticketSheetStyle(layout) {
+    return `width:${layout.pageWidth}mm;height:${layout.pageHeight}mm;padding:${layout.margin}mm;grid-template-columns:repeat(${layout.columns},${layout.cardWidth.toFixed(4)}mm);grid-auto-rows:${layout.cardHeight.toFixed(4)}mm;gap:${layout.gap}mm;justify-content:center;align-content:center`;
+  }
+
+  function ticketGridPosition(layout, index, count) {
+    const row = Math.floor(index / layout.columns);
+    const firstIndex = row * layout.columns;
+    const inRow = Math.min(layout.columns, count - firstIndex);
+    const isLastRow = row === Math.ceil(count / layout.columns) - 1;
+    const columnIndex = index - firstIndex;
+    let column = columnIndex + 1;
+    if (isLastRow && inRow < layout.columns) {
+      column = inRow === 1
+        ? Math.floor((layout.columns - 1) / 2) + 1
+        : Math.round(columnIndex * (layout.columns - 1) / (inRow - 1)) + 1;
+    }
+    return { column, row: row + 1 };
+  }
+
+  // Il QR comunica anche orientamento e numero di schedine per foglio al lettore OMR.
+  const ticketCode = (roundId, number, perPage, orientation = 'portrait') => `TOTOBAR|${roundId}|${pad(number)}` + (perPage ? `|${perPage}|${orientation === 'landscape' ? 'L' : 'P'}` : '');
   function readTicketCode(text) {
-    const m = /^TOTOBAR\|(\d{4}-\d{2}-\d{2}(?:-\d{1,3})?)\|(\d{1,4})(?:\|(1|2|4|8))?$/.exec(String(text || '').trim());
-    return m ? { roundId: m[1], number: Number(m[2]), perPage: m[3] ? Number(m[3]) : null } : null;
+    const m = /^TOTOBAR\|(\d{4}-\d{2}-\d{2}(?:-\d{1,3})?)\|(\d{1,4})(?:\|(1|2|4|8)(?:\|(P|L))?)?$/.exec(String(text || '').trim());
+    return m ? { roundId: m[1], number: Number(m[2]), perPage: m[3] ? Number(m[3]) : null, orientation: m[4] === 'L' ? 'landscape' : m[4] === 'P' ? 'portrait' : null } : null;
   }
 
   /* ---------- Schedina stampata (usata dalla stampa e dal telefono per misurarla) ---------- */
-  function ticketHtml(round, number, perPage) {
+  function ticketHtml(round, number, perPage, orientation = 'portrait', options = {}) {
+    const layout = ticketSheetLayout(perPage, orientation, options.scale);
+    const position = options.position;
+    const gridPosition = position ? `grid-column:${position.column};grid-row:${position.row};` : '';
     const rows = round.fixtures.map((f, i) => {
       const homeFlag = countryFlag(countryForTeam(f.home, f.leagueCode, f.homeCountry));
       const awayFlag = countryFlag(countryForTeam(f.away, f.leagueCode, f.awayCountry));
       return `<div class="t-row"><span class="t-n">${pad(i + 1, 2)}</span><span class="t-m">${homeFlag}${esc(f.home)}<i>–</i>${awayFlag}${esc(f.away)}</span><span class="t-p"><span class="t-b">1</span><span class="t-b">X</span><span class="t-b">2</span></span><span class="t-s"><span>☆</span> __ : __</span></div>`;
     }).join('');
-    return `<article class="t"><i class="t-f t-f1"></i><i class="t-f t-f2"></i><i class="t-f t-f3"></i><i class="t-f t-f4"></i><header class="t-head"><div><div class="t-title">TOTO BAR</div><div class="t-date">Giornata ${round.number} · ${esc(parseIso(round.date).toLocaleDateString('it-IT'))}</div></div><div class="t-no">N. ${pad(number)}</div><div class="t-qr">${qrSvg(ticketCode(round.id, number, perPage), { label: 'Codice schedina ' + pad(number) })}</div></header>${rows}<footer class="t-foot">Segna 1, X o 2 · Bonus: scrivi il risultato esatto accanto alla ☆ di una sola partita</footer></article>`;
+    return `<article class="t" style="width:95mm;height:68mm;transform:scale(${layout.scale});transform-origin:top left;justify-self:start;align-self:start;${gridPosition}"><i class="t-f t-f1"></i><i class="t-f t-f2"></i><i class="t-f t-f3"></i><i class="t-f t-f4"></i><header class="t-head"><div><div class="t-title">TOTO BAR</div><div class="t-date">Giornata ${round.number} · ${esc(parseIso(round.date).toLocaleDateString('it-IT'))}</div></div><div class="t-no">N. ${pad(number)}</div><div class="t-qr">${qrSvg(ticketCode(round.id, number, perPage, orientation), { label: 'Codice schedina ' + pad(number) })}</div></header>${rows}<footer class="t-foot">Segna 1, X o 2 · Bonus: scrivi il risultato esatto accanto alla ☆ di una sola partita</footer></article>`;
   }
 
   window.TB = {
@@ -384,6 +429,7 @@
     isoDate, parseIso, nextSunday, addDays, compact, longDate, shortDate, capital, kickoffLabel,
     get session() { return session; }, get version() { return version; }, phoneCode, loadSession, loadState, saveState, createSaver, emptyState, normalizeState, firstRoundNumber, ConflictError,
     fetchLeague, parseScoreboard, makeCode, cleanCode, teamCode, outcome, validScore, ticketScore, totals, rankPositions,
-    openModal, closeModal, confirmModal, toast, connectSync, qrSvg, ticketCode, readTicketCode, ticketHtml
+    openModal, closeModal, confirmModal, toast, connectSync, qrSvg, ticketCode, readTicketCode,
+    ticketSheetLayout, ticketSheetStyle, ticketGridPosition, ticketHtml
   };
 })();

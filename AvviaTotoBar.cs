@@ -19,8 +19,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Gestione schedine e classifica del bar in rete locale")]
 [assembly: AssemblyCompany("Toto Bar")]
 [assembly: AssemblyProduct("Toto Bar")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 internal static class AvviaTotoBar
 {

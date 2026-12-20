@@ -40,8 +40,7 @@ h1.title{font:400 clamp(34px,4.6vw,56px)/1.07 var(--serif);letter-spacing:-.03em
 @media(max-width:700px){.shell{padding:16px 16px 40px}.mast{margin-bottom:24px}.nav{width:100%}.nav a{flex:1;text-align:center;padding:8px 6px}.mast-right{width:100%;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Foglio A4: identico in anteprima e in stampa. La schedina ha sempre la stessa misura
-   (un ottavo di A4); "schedine per foglio" cambia solo quante se ne stampano su un foglio. */
+/* Dimensioni base del foglio e della schedina; la pagina di stampa applica il layout calcolato. */
 .paper{width:210mm;height:297mm;padding:8mm;background:#fff;color:#111;display:grid;grid-template-columns:repeat(2,95mm);grid-auto-rows:68mm;gap:3mm;justify-content:center;align-content:start;font-family:Arial,Helvetica,sans-serif}
 .t{position:relative;border:.3mm dashed #b8b8b8;padding:3.2mm 3.4mm;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .t-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2mm;align-items:start;border-bottom:.4mm solid #111;padding-bottom:1mm;margin-bottom:.8mm}

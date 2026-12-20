@@ -21,14 +21,15 @@
   let last = null;
 
   /* ---------- Posizioni sulla schedina (mm dal bordo in alto a sinistra) ---------- */
-  function measure(round, perPage) {
-    const key = perPage + '|' + round.fixtures.length;
+  function measure(round, perPage, orientation = 'portrait', fixedScale) {
+    const key = [perPage, round.fixtures.length, orientation, fixedScale || 'auto'].join('|');
     if (layouts.has(key)) return layouts.get(key);
+    const sheet = TB.ticketSheetLayout(perPage, orientation, fixedScale);
     const host = document.createElement('div');
     host.setAttribute('aria-hidden', 'true');
     // stesso carattere e interlinea della pagina di stampa, qualunque sia la pagina che misura
     host.style.cssText = 'position:absolute;left:-12000px;top:0;pointer-events:none;font:15px/1.55 var(--sans);letter-spacing:normal';
-    host.innerHTML = `<section class="paper" data-per-page="${perPage}">${TB.ticketHtml(round, 1, perPage)}</section>`;
+    host.innerHTML = `<section class="paper" data-per-page="${perPage}" data-orientation="${orientation}" style="${TB.ticketSheetStyle(sheet)}">${TB.ticketHtml(round, 1, perPage, orientation, { scale: fixedScale })}</section>`;
     document.body.appendChild(host);
     try {
       const t = host.querySelector('.t'), o = t.getBoundingClientRect();
@@ -38,7 +39,7 @@
       const modules = Number((svg.getAttribute('viewBox') || '0 0 29 29').split(/\s+/)[2]) || 29;
       const marks = [...t.querySelectorAll('.t-f')].map(el => { const r = rect(el); return { ...center(r), w: r.w, h: r.h }; });
       const layout = {
-        perPage, w: o.width / MM, h: o.height / MM, qrBox: q, qrModules: modules,
+        perPage, orientation, scale: sheet.scale, legacy: fixedScale === 1, w: o.width / MM, h: o.height / MM, qrBox: q, qrModules: modules,
         marks, // [alto sx, alto dx, basso sx, basso dx]
         rows: [...t.querySelectorAll('.t-row')].map(row => ({ boxes: [...row.querySelectorAll('.t-b')].map(rect), score: rect(row.querySelector('.t-s')) }))
       };
@@ -366,7 +367,7 @@
   function toResult(t) {
     const r = t.result;
     return {
-      code: t.code, number: t.code ? t.code.number : null, perPage: t.L.perPage,
+      code: t.code, number: t.code ? t.code.number : null, perPage: t.L.perPage, orientation: t.L.orientation,
       picks: r ? r.picks.map(p => p.pick) : null,
       unsure: r ? r.picks.map((p, i) => p.pick && p.why === 'ok' ? -1 : i).filter(i => i >= 0) : [],
       doubles: r ? r.picks.map((p, i) => p.why === 'doppia' ? i : -1).filter(i => i >= 0) : [],
@@ -382,8 +383,11 @@
     const t0 = performance.now();
     const im = loadPixels(img, opts.maxSide || 1600);
     const t1 = performance.now();
-    const list = [1, 2, 4, 8].map(pp => measure(round, pp)).filter(L => L.rows.length === round.fixtures.length && L.marks.length === 4);
-    const { tickets, blobs } = findTickets(im, list);
+    const list = ['portrait', 'landscape'].flatMap(orientation => [1, 2, 4, 8].map(pp => measure(round, pp, orientation))
+      .concat([1, 2, 4, 8].map(pp => measure(round, pp, orientation, 1))))
+      .filter(L => L.rows.length === round.fixtures.length && L.marks.length === 4);
+    const detectionLayouts = [...new Map(list.map(L => [L.scale.toFixed(4), L])).values()];
+    const { tickets, blobs } = findTickets(im, detectionLayouts);
     const t2 = performance.now();
     const items = [];
     for (const f of tickets) {
@@ -391,8 +395,8 @@
       // vince il formato i cui bordi combaciano meglio.
       let L = f.layout, H = homography(L.marks, f.marks);
       let code = H && readQr(im, H, L), best = null;
-      if (code && code.perPage && code.perPage !== L.perPage) {
-        const L2 = list.find(x => x.perPage === code.perPage), H2 = L2 && homography(L2.marks, f.marks);
+      if (code && code.perPage) {
+        const L2 = list.find(x => x.perPage === code.perPage && (code.orientation ? x.orientation === code.orientation && !x.legacy : x.orientation === 'portrait' && x.legacy)), H2 = L2 && homography(L2.marks, f.marks);
         if (H2) { L = L2; H = H2; }
       }
       if (code) best = { L, H, fit: layoutFit(im, H, L) };

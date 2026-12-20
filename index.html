@@ -36,20 +36,22 @@
     .manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.manual-grid .wide{grid-column:1/-1}
     .form-msg{min-height:18px;margin-top:8px;font-size:13px;color:var(--muted)}.form-msg.error{color:var(--red)}.form-msg.ok{color:var(--green)}
     .print-head{padding:16px 0 10px}.print-head h2{font:24px/1.15 var(--serif);margin:0}.print-head p{font-size:13px;color:var(--muted);margin:6px 0 0}
-    .controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 0 14px}
+    .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:6px 0 14px}
     .copies{font:28px/1.1 var(--serif);min-height:40px;display:flex;align-items:center}.copies-link{font-size:12px;color:var(--accent)}
     .check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin:0 0 14px;cursor:pointer}.check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px}
     .preview-top{margin:4px 0 10px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font:11px var(--mono)}
     .preview-nav{display:flex;align-items:center;gap:8px}
     .preview-frame{margin:0 auto;width:300px;height:calc(300px * 297 / 210);background:#2e2d29;padding:8px;overflow:hidden}
+    .preview-frame[data-orientation="landscape"]{height:calc(300px * 210 / 297)}
     .preview-frame .paper{transform-origin:top left;box-shadow:0 2px 10px rgba(0,0,0,.4)}
     .actions{display:flex;justify-content:flex-end;gap:12px;padding:16px 0 0;flex-wrap:wrap}
     .info{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
     #printArea{display:none}
     @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
-    @media(max-width:700px){.title-row{grid-template-columns:1fr;gap:18px}.round-box{min-width:0}.match{grid-template-columns:24px minmax(0,1fr) auto 34px;gap:8px}.teams{font-size:14px}.pool-tools,.manual-grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.preview-frame{width:260px;height:calc(260px * 297 / 210)}.actions{justify-content:stretch}.actions .btn{flex:1}}
+    @media(max-width:700px){.title-row{grid-template-columns:1fr;gap:18px}.round-box{min-width:0}.match{grid-template-columns:24px minmax(0,1fr) auto 34px;gap:8px}.teams{font-size:14px}.pool-tools,.manual-grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.preview-frame{width:260px;height:calc(260px * 297 / 210)}.preview-frame[data-orientation="landscape"]{height:calc(260px * 210 / 297)}.actions{justify-content:stretch}.actions .btn{flex:1}}
     @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important}.shell,.toast,.modal-backdrop{display:none!important}#printArea{display:block!important}#printArea .paper{break-after:page;page-break-after:always}#printArea .paper:last-child{break-after:auto;page-break-after:auto}}
   </style>
+  <style id="printOrientationStyle"></style>
 </head>
 <body>
   <main class="shell">
@@ -100,10 +102,11 @@
       </section>
 
       <section class="panel" aria-labelledby="printTitle">
-        <div class="print-head"><h2 id="printTitle">Copie e stampa</h2><p>Una schedina per ogni giocatore, solo con il suo numero e un codice QR che il telefono legge dalla foto. Le squadre sono stampate con la sigla di 3 lettere: tocca una sigla per cambiarla.</p></div>
+        <div class="print-head"><h2 id="printTitle">Copie e stampa</h2><p>Una schedina per ogni giocatore, solo con il suo numero e un codice QR che il telefono legge dalla foto. Le squadre sono stampate con la sigla di 3 lettere: tocca una sigla per cambiarla. Scegli l’orientamento del foglio: le schedine mantengono le proporzioni e si ridimensionano per sfruttare al meglio lo spazio.</p></div>
         <div class="controls">
           <div class="field"><span class="label">Schedine da stampare</span><div class="copies" id="copyCount">0</div><a class="copies-link" href="giocatori.html">una per ogni giocatore · gestisci</a></div>
           <div class="field"><label for="perPage">Schedine per foglio</label><select class="select" id="perPage"><option value="1">1 per foglio</option><option value="2" selected>2 per foglio</option><option value="4">4 per foglio</option><option value="8">8 per foglio</option></select></div>
+          <div class="field"><label for="pageOrientation">Orientamento foglio</label><select class="select" id="pageOrientation"><option value="portrait">Verticale</option><option value="landscape">Orizzontale</option></select></div>
         </div>
         <div class="preview-top"><span>ANTEPRIMA · A4</span><div class="preview-nav"><button class="icon-btn" id="prevPage" type="button" aria-label="Foglio precedente">‹</button><span id="pageLabel">Foglio 1 di 1</span><button class="icon-btn" id="nextPage" type="button" aria-label="Foglio successivo">›</button></div></div>
         <div class="preview-frame" id="previewFrame"></div>
@@ -145,9 +148,10 @@
         const lastClosed = state.rounds.filter(x => x.status === 'closed').map(x => x.date).sort().pop();
         let date = TB.nextSunday();
         if (lastClosed && date <= lastClosed) date = TB.nextSunday(TB.parseIso(TB.addDays(lastClosed, 1)));
-        r = { id: uniqueId(date), date, status: 'open', fixtures: [], tickets: {}, copies: null, perPage: 2, createdAt: new Date().toISOString() };
+        r = { id: uniqueId(date), date, status: 'open', fixtures: [], tickets: {}, copies: null, perPage: 2, orientation: 'portrait', createdAt: new Date().toISOString() };
         state.rounds.push(r);
       }
+      r.orientation = r.orientation === 'landscape' ? 'landscape' : 'portrait';
       state.rounds.sort((a, b) => a.date.localeCompare(b.date));
       state.rounds.forEach((x, i) => { x.number = TB.firstRoundNumber(state) + i; });
       state.currentRoundId = r.id;
@@ -317,26 +321,31 @@
     const players = () => [...state.participants].sort((a, b) => a.id - b.id);
     function copySettings() { return { n: Math.max(1, players().length), p: Number($('#perPage').value) }; }
 
-    function sheetHtml(start, p) { const list = players().slice(start - 1, start - 1 + p); return `<section class="paper" data-per-page="${p}">${list.map(x => TB.ticketHtml(round, x.id, p)).join('')}</section>`; }
+    function sheetHtml(start, p) {
+      const list = players().slice(start - 1, start - 1 + p), orientation = round.orientation || 'portrait';
+      const layout = TB.ticketSheetLayout(p, orientation);
+      return `<section class="paper" data-per-page="${p}" data-orientation="${orientation}" style="${TB.ticketSheetStyle(layout)}">${list.map((x, i) => TB.ticketHtml(round, x.id, p, orientation, { position: TB.ticketGridPosition(layout, i, list.length) })).join('')}</section>`;
+    }
 
     function renderPreview() {
       const { n, p } = copySettings();
       const pages = Math.ceil(n / p);
       previewPage = Math.max(0, Math.min(previewPage, pages - 1));
       const frame = $('#previewFrame');
+      frame.dataset.orientation = round.orientation || 'portrait';
       $('#copyCount').textContent = players().length;
       const message = text => `<div style="height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;padding:20px"><div>${text}</div></div>`;
       if (!players().length) frame.innerHTML = message('Non ci sono ancora giocatori.<br><br><a class="btn btn-small" href="giocatori.html">Aggiungi i giocatori</a>');
       else if (round.fixtures.length !== 14) frame.innerHTML = message('Scegli 14 partite per vedere la schedina.');
       else {
         frame.innerHTML = sheetHtml(previewPage * p + 1, p);
-        const paper = frame.firstElementChild, scale = (frame.clientWidth - 16) / paper.offsetWidth;
+        const paper = frame.firstElementChild, scale = Math.min((frame.clientWidth - 16) / paper.offsetWidth, (frame.clientHeight - 16) / paper.offsetHeight);
         paper.style.transform = `scale(${scale})`;
       }
       $('#pageLabel').textContent = `Foglio ${previewPage + 1} di ${pages}`;
       $('#prevPage').disabled = previewPage === 0;
       $('#nextPage').disabled = previewPage >= pages - 1;
-      $('#printInfo').textContent = players().length ? `${players().length} schedine (una per giocatore) su ${pages} ${pages === 1 ? 'foglio' : 'fogli'} A4. Il cliente segna 1, X o 2 su ogni riga, sceglie una sola partita bonus (☆) e scrive il risultato esatto.` : 'Aggiungi i giocatori nella sezione Giocatori: si stampa una schedina per ciascuno.';
+      $('#printInfo').textContent = players().length ? `${players().length} schedine (una per giocatore) su ${pages} ${pages === 1 ? 'foglio' : 'fogli'} A4 ${round.orientation === 'landscape' ? 'orizzontale' : 'verticale'}. Le schedine mantengono le proporzioni e sfruttano lo spazio disponibile. Il cliente segna 1, X o 2 su ogni riga, sceglie una sola partita bonus (☆) e ne scrive il risultato esatto.` : 'Aggiungi i giocatori nella sezione Giocatori: si stampa una schedina per ciascuno.';
       $('#printBtn').disabled = round.fixtures.length !== 14 || !players().length;
       $('#printBtn').title = !players().length ? 'Aggiungi prima i giocatori' : round.fixtures.length !== 14 ? 'Servono 14 partite per stampare' : '';
     }
@@ -347,7 +356,8 @@
       let html = '';
       for (let start = 1; start <= n; start += p) html += sheetHtml(start, p);
       $('#printArea').innerHTML = html;
-      round.perPage = p; round.printedAt = new Date().toISOString(); persist();
+      round.perPage = p; round.orientation = round.orientation || 'portrait'; round.printedAt = new Date().toISOString(); persist();
+      $('#printOrientationStyle').textContent = `@media print{@page{size:A4 ${round.orientation};margin:0}}`;
       window.print();
     }
 
@@ -392,6 +402,7 @@
       persist(); renderAll();
     });
     $('#perPage').addEventListener('change', () => { previewPage = 0; round.perPage = Number($('#perPage').value); persist(); renderPreview(); });
+    $('#pageOrientation').addEventListener('change', () => { round.orientation = $('#pageOrientation').value === 'landscape' ? 'landscape' : 'portrait'; persist(); renderPreview(); });
     $('#prevPage').addEventListener('click', () => { previewPage--; renderPreview(); });
     $('#nextPage').addEventListener('click', () => { previewPage++; renderPreview(); });
     $('#printBtn').addEventListener('click', printTickets);
@@ -406,6 +417,7 @@
       catch (error) { $('#notices').innerHTML = `<div class="notice error"><i></i><span><strong>Toto Bar non risponde.</strong> Controlla che il programma sia acceso (icona vicino all'orologio) e ricarica la pagina.</span></div>`; return; }
       round = ensureRound();
       $('#perPage').value = String(round.perPage || 2);
+      $('#pageOrientation').value = round.orientation;
       renderAll();
       loadPool();
     })();
