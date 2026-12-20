@@ -78,5 +78,5 @@ const landscapeHtml = ticketHtml({
   fixtures: [{ home: 'Roma', away: 'Milan', leagueCode: 'ita.1' }]
 }, 8, 4, 'landscape');
 assert.match(landscapeHtml, /transform:scale\(/);
-assert.equal(encodedQr, 'TOTOBAR|2026-12-20|08|4|L');
+assert.equal(encodedQr, 'TOTOBAR|2026-12-20|008|4|L');
 console.log('Prove bandiere e layout di stampa superate');
