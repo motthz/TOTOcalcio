@@ -36,13 +36,14 @@ jobs:
         run: |
           node --check app.js
           node --check omr.js
+          node --check cifre-rete.js
           node --check qrcodegen.js
           node --check jsQR.js
           node dev/test-country-flags.js
       - name: Prepara lo ZIP
         shell: pwsh
         run: |
-          $files = 'TotoBar.exe','index.html','partecipanti.html','giocatori.html','impostazioni.html','app.js','omr.js','style.css','qrcodegen.js','jsQR.js','TotoBar.ico','README.md','Installa-TotoBar.bat','Installa-TotoBar.ps1','Avvia-TotoBar.bat'
+          $files = 'TotoBar.exe','index.html','partecipanti.html','giocatori.html','impostazioni.html','app.js','omr.js','cifre-rete.js','style.css','qrcodegen.js','jsQR.js','TotoBar.ico','README.md','Installa-TotoBar.bat','Installa-TotoBar.ps1','Avvia-TotoBar.bat'
           New-Item -ItemType Directory -Force -Path pacchetto\TotoBar | Out-Null
           foreach ($f in $files) { if (Test-Path $f) { Copy-Item $f pacchetto\TotoBar\ } }
           $version = '1.2.0'

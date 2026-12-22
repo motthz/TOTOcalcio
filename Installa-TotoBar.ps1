@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-$required = @('TotoBar.exe', 'index.html', 'partecipanti.html', 'giocatori.html', 'impostazioni.html', 'app.js', 'omr.js', 'style.css', 'qrcodegen.js', 'jsQR.js', 'TotoBar.ico')
+$required = @('TotoBar.exe', 'index.html', 'partecipanti.html', 'giocatori.html', 'impostazioni.html', 'app.js', 'omr.js', 'cifre-rete.js', 'style.css', 'qrcodegen.js', 'jsQR.js', 'TotoBar.ico')
 $optional = @('README.md')
 foreach ($name in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $name) -PathType Leaf)) {
