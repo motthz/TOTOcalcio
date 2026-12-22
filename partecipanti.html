@@ -57,12 +57,9 @@
     .res-row label.check{margin:0;font-size:12px;display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer}
     .qr-box{width:min(240px,100%);aspect-ratio:1;margin:12px auto;background:#fff;padding:8px}.qr-box svg{display:block;width:100%;height:100%}
     .conn{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.conn:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--subtle)}.conn.on{color:var(--green)}.conn.on:before{background:var(--green);box-shadow:0 0 0 4px rgba(169,216,173,.18)}.conn.off{color:var(--red)}.conn.off:before{background:var(--red)}
-    .proposal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin:12px 0;border-top:1px solid var(--line)}
-    .proposal-grid div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.proposal-grid b{font-family:var(--mono);color:var(--accent);min-width:20px;text-align:center}
-    .proposal-top{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:start}.proposal-top img{width:150px;max-height:200px;object-fit:cover;border:1px solid var(--line);cursor:zoom-in}
     .photo-full{max-width:100%;max-height:75vh;display:block;margin:0 auto}
     @media(max-width:900px){.layout{grid-template-columns:1fr}.detail{order:-1}.total-layout{grid-template-columns:1fr}.ticket-headrow,.ticket-row{grid-template-columns:24px minmax(0,1fr) 70px 120px 104px;gap:6px}}
-    @media(max-width:640px){.top{grid-template-columns:1fr;gap:16px}.switch{justify-self:start}.toolbar .btn{flex:1 1 calc(50% - 8px)}.live{margin-left:0;text-align:left;width:100%}.ticket-headrow{display:none}.ticket-row{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"n m r" "n p b";row-gap:8px;padding:10px 2px}.ticket-row>.match-no{grid-area:n}.ticket-row>.match-info{grid-area:m}.ticket-row>.result{grid-area:r}.ticket-row>.picks{grid-area:p;justify-content:flex-start}.ticket-row>.bonus-cell{grid-area:b}.detail-head h2{font-size:24px}.proposal-grid{grid-template-columns:1fr}.proposal-top{grid-template-columns:1fr}.general-table .hide-sm{display:none}}
+    @media(max-width:640px){.top{grid-template-columns:1fr;gap:16px}.switch{justify-self:start}.toolbar .btn{flex:1 1 calc(50% - 8px)}.live{margin-left:0;text-align:left;width:100%}.ticket-headrow{display:none}.ticket-row{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"n m r" "n p b";row-gap:8px;padding:10px 2px}.ticket-row>.match-no{grid-area:n}.ticket-row>.match-info{grid-area:m}.ticket-row>.result{grid-area:r}.ticket-row>.picks{grid-area:p;justify-content:flex-start}.ticket-row>.bonus-cell{grid-area:b}.detail-head h2{font-size:24px}.general-table .hide-sm{display:none}}
     /* ---------- Telefono ---------- */
     body.phone .shell{max-width:560px;padding:14px 14px 120px}
     .ph-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
@@ -112,7 +109,6 @@
        ===================================================================== */
     function startDesk() {
       let mode = 'week', roundIndex = -1, selectedId = null, phones = 0, refreshTimer = null, lastUpdate = null, updating = false;
-      const queue = [];
       const saver = TB.createSaver(() => state, reload);
       const persist = () => saver.schedule();
 
@@ -233,14 +229,18 @@
         bindContent();
       }
 
-      function bindContent() {
+      function bindPeople() {
         $$('[data-person]').forEach(b => b.addEventListener('click', () => { selectedId = Number(b.dataset.person); render(); if (innerWidth < 900) $('#detail')?.scrollIntoView({ behavior: 'smooth' }); }));
+      }
+
+      function bindContent() {
+        bindPeople();
         $$('[data-player]').forEach(row => row.addEventListener('click', () => { selectedId = Number(row.dataset.player); render(); }));
         const r = currentRound(); if (!r) return;
         const ticket = r.tickets[selectedId];
         $$('[data-pick]').forEach(b => b.addEventListener('click', () => { ticket.picks[Number(b.dataset.index)] = b.dataset.pick; ticket.updatedAt = new Date().toISOString(); persist(); render(); }));
         $$('[data-bonus]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.bonus); if (ticket.bonus !== i) { ticket.bonus = i; ticket.score = [null, null]; } persist(); render(); setTimeout(() => $('[data-score="0"]')?.focus(), 0); }));
-        $$('[data-score]').forEach(input => input.addEventListener('change', () => { const v = Number.parseInt(input.value, 10); if (!Array.isArray(ticket.score)) ticket.score = [null, null]; const k = Number(input.dataset.score); ticket.score[k] = Number.isInteger(v) && v >= 0 && v <= 30 ? v : null; persist(); render(); if (k === 0 && ticket.score[0] !== null && ticket.score[1] === null) $('[data-score="1"]')?.focus(); }));
+        $$('[data-score]').forEach(input => input.addEventListener('change', () => { const ticket = currentRound() && currentRound().tickets[selectedId]; if (!ticket) { render(); return; } const v = Number.parseInt(input.value, 10); if (!Array.isArray(ticket.score)) ticket.score = [null, null]; const k = Number(input.dataset.score); ticket.score[k] = Number.isInteger(v) && v >= 0 && v <= 30 ? v : null; persist(); render(); if (k === 0 && ticket.score[0] !== null && ticket.score[1] === null) $('[data-score="1"]')?.focus(); }));
         $('[data-new-ticket]')?.addEventListener('click', () => { r.tickets[selectedId] = { picks: Array(14).fill(''), bonus: -1, score: [null, null], source: 'manuale', updatedAt: new Date().toISOString() }; persist(); render(); });
         $('[data-phone]')?.addEventListener('click', showQr);
         $('[data-delete-ticket]')?.addEventListener('click', async () => {
@@ -314,36 +314,41 @@
       }
       const refreshConn = () => $$('[data-conn]').forEach(el => { el.innerHTML = connLabel(); });
 
-      function receiveProposal(m) {
-        const t = m.ticket, r = state.rounds.find(x => x.id === m.roundId);
-        if (!t || !Number.isInteger(t.id) || t.id < 1 || t.id > 999 || !validPicks(t.picks) || !Number.isInteger(t.bonus) || t.bonus < 0 || t.bonus > 13 || !TB.validScore(t.score)) return;
-        if (!r || r.status !== 'open' || r.fixtures.length !== 14) { sync.send({ type: 'ticket-rejected', proposalId: m.proposalId, reason: 'La giornata non è più aperta.' }); return; }
-        queue.push(m);
-        if (queue.length === 1) showProposal();
-        else TB.toast(`Altra schedina in arrivo (${queue.length - 1} in attesa)`);
+      // Le schedine sono gia' confermate sul telefono: qui si salvano da sole, una alla volta.
+      let receiving = Promise.resolve();
+      function receiveProposal(m) { receiving = receiving.then(() => saveFromPhone(m)).catch(e => console.warn('Schedina non salvata', e)); }
+
+      async function saveFromPhone(m) {
+        const answer = (type, extra) => sync.send({ type, proposalId: m.proposalId, ...extra });
+        const t = m.ticket;
+        if (!t || !Number.isInteger(t.id) || t.id < 1 || t.id > 999 || !validPicks(t.picks) || !Number.isInteger(t.bonus) || t.bonus < 0 || t.bonus > 13 || !TB.validScore(t.score)) { answer('ticket-rejected', { reason: 'I dati della schedina non sono completi.' }); return; }
+        const same = x => x.bonus === t.bonus && x.picks.join() === t.picks.join() && Array.isArray(x.score) && x.score.join() === t.score.join();
+        // Se un'altra finestra ha salvato nel frattempo, i dati vengono ricaricati e si riprova.
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const r = state.rounds.find(x => x.id === m.roundId);
+          if (!r || r.status !== 'open' || r.fixtures.length !== 14) { answer('ticket-rejected', { reason: 'La giornata non è più aperta.' }); return; }
+          const existing = r.tickets[t.id];
+          if (existing && !same(existing) && m.replace !== true) { answer('ticket-exists'); return; }
+          let person = state.participants.find(p => p.id === t.id);
+          if (!person) { person = { id: t.id, name: String(t.name || '').trim().slice(0, 60) || `Giocatore ${pad(t.id)}`, initialPoints: 0 }; state.participants.push(person); }
+          if (!existing || !same(existing)) r.tickets[t.id] = { picks: t.picks.slice(), bonus: t.bonus, score: t.score.slice(), source: 'telefono', updatedAt: new Date().toISOString() };
+          // Gia' salvata (invio ripetuto, o salvata da un'altra finestra): basta rispondere.
+          const stored = existing && same(existing) && !saver.pending;
+          if (stored || await saver.save()) {
+            answer('ticket-confirmed', { id: t.id });
+            refresh(t.id);
+            TB.toast(`Schedina N. ${pad(t.id)} · ${person.name} salvata dal telefono`);
+            return;
+          }
+        }
+        answer('ticket-rejected', { reason: 'Il PC non è riuscito a salvarla.' });
       }
 
-      function showProposal() {
-        const m = queue[0]; if (!m) return;
-        const r = state.rounds.find(x => x.id === m.roundId), t = m.ticket;
-        const person = state.participants.find(p => p.id === t.id);
-        const name = person ? person.name : String(t.name || '').trim().slice(0, 60);
-        const existing = r.tickets[t.id];
-        const grid = r.fixtures.map((f, i) => `<div><span>${i + 1}. ${esc(f.home)} – ${esc(f.away)}${t.bonus === i ? ` <span style="color:var(--accent)">★ ${t.score[0]}:${t.score[1]}</span>` : ''}</span><b>${esc(t.picks[i])}</b></div>`).join('');
-        const photo = typeof m.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.photo) ? m.photo : null;
-        const el = TB.openModal(`<h2 id="modalTitle">Schedina ricevuta dal telefono</h2><div class="proposal-top"><div><div class="ph-found">N. ${pad(t.id)} · ${esc(name || 'Giocatore senza nome')}<small>Giornata ${r.number} · ${esc(TB.shortDate(r.date))}</small></div>${!person ? `<p class="notice warn" style="margin-top:12px"><i></i><span><strong>Numero non registrato.</strong> Confermando, ${esc(name || 'Giocatore ' + pad(t.id))} verrà aggiunto ai giocatori con 0 punti iniziali.</span></p>` : ''}${existing ? `<p class="notice warn" style="margin-top:12px"><i></i><span>Questo giocatore ha già una schedina: verrà sostituita.</span></p>` : ''}</div>${photo ? `<img src="${photo}" alt="Foto della schedina" data-zoom>` : ''}</div><div class="proposal-grid">${grid}</div><p class="modal-text">Confronta con la foto. Potrai comunque correggere i segni dopo il salvataggio.</p><div class="modal-actions"><button class="btn btn-primary" type="button" data-accept autofocus>Conferma e salva</button><button class="btn btn-ghost" type="button" data-reject>Scarta</button></div>${queue.length > 1 ? `<p class="modal-text" style="margin-top:10px">Altre ${queue.length - 1} schedine in attesa.</p>` : ''}`, { wide: true, dismissable: false, onClose: () => { if (queue[0] === m) { queue.shift(); sync.send({ type: 'ticket-rejected', proposalId: m.proposalId, reason: 'Scartata al banco.' }); setTimeout(showProposal, 50); } } });
-        el.querySelector('[data-zoom]')?.addEventListener('click', () => window.open(photo, '_blank'));
-        el.querySelector('[data-reject]').addEventListener('click', () => TB.closeModal());
-        el.querySelector('[data-accept]').addEventListener('click', () => {
-          queue.shift();
-          if (!person) state.participants.push({ id: t.id, name: name || `Giocatore ${pad(t.id)}`, initialPoints: 0 });
-          r.tickets[t.id] = { picks: t.picks.slice(), bonus: t.bonus, score: t.score.slice(), source: 'telefono', updatedAt: new Date().toISOString() };
-          persist();
-          sync.send({ type: 'ticket-confirmed', proposalId: m.proposalId, id: t.id });
-          roundIndex = playedRounds().indexOf(r); selectedId = t.id; mode = 'week';
-          TB.closeModal(); render(); TB.toast(`Schedina N. ${pad(t.id)} salvata`);
-          setTimeout(showProposal, 50);
-        });
+      // Aggiorna la pagina senza cambiare il giocatore aperto e senza interrompere chi sta scrivendo un risultato.
+      function refresh(id) {
+        const typing = document.activeElement && document.activeElement.matches('#content input');
+        if (!typing || id === selectedId || !currentRound() || !$('#peopleList')) { render(); return; }
+        renderNotices(); $('#peopleList').innerHTML = personList(currentRound()); bindPeople();
       }
 
       async function reload() {
@@ -352,7 +357,7 @@
           state = await TB.loadState();
           const idx = playedRounds().findIndex(r => r.id === keep);
           roundIndex = idx >= 0 ? idx : playedRounds().length - 1;
-          if (!TB.$('.modal-backdrop')) render(); else { renderNotices(); }
+          if (!TB.$('.modal-backdrop')) refresh(); else { renderNotices(); }
         } catch {}
       }
 
@@ -390,7 +395,7 @@
       document.body.classList.add('phone');
       document.title = 'Toto Bar — Acquisisci schedina';
       let round = null, draft = null, photo = null, preview = null, sending = null, connected = false;
-      // altre schedine trovate nella stessa foto, e schedine inviate in attesa della conferma del banco
+      // altre schedine trovate nella stessa foto, e schedine inviate in attesa che il PC le salvi
       let pending = [];
       const sent = new Map();
       const app = $('#app');
@@ -415,7 +420,7 @@
       function updateBar() {
         const bar = $('#phBar'); if (!bar) return;
         const info = missingInfo();
-        bar.querySelector('small').textContent = sending ? 'Inviata, attendi…' : !connected ? 'Nessun collegamento con il PC' : info || 'Pronta da inviare';
+        bar.querySelector('small').textContent = sending ? 'Salvataggio…' : !connected ? 'Nessun collegamento con il PC' : info || 'Pronta da salvare';
         bar.querySelector('button').disabled = !!info || !!sending || !connected;
       }
 
@@ -436,8 +441,8 @@
           <div class="form-msg" id="photoMsg" role="status"></div></div>`;
         const rows = draft ? round.fixtures.map((f, i) => `<div class="ph-row${draft.unsure && draft.unsure.includes(i) ? ' ph-unsure' : ''}"><div class="ph-match"><span><small>${pad(i + 1, 2)} · ${esc(f.league)}</small>${esc(f.home)} – ${esc(f.away)}</span></div><div class="seg" role="group" aria-label="Pronostico partita ${i + 1}">${['1', 'X', '2'].map(x => `<button type="button" data-p="${i}" data-v="${x}" aria-pressed="${draft.picks[i] === x}">${x}</button>`).join('')}<button type="button" class="star" data-star="${i}" aria-pressed="${draft.bonus === i}" aria-label="Partita bonus">${draft.bonus === i ? '★' : '☆'}</button></div>${draft.bonus === i ? `<div class="ph-bonus">Risultato esatto <input type="number" inputmode="numeric" min="0" max="30" data-s="0" value="${draft.score[0] ?? ''}"${draft.scoreCheck && draft.scoreCheck[0] ? ' class="ph-check"' : ''} aria-label="Gol ${esc(f.home)}"> : <input type="number" inputmode="numeric" min="0" max="30" data-s="1" value="${draft.score[1] ?? ''}"${draft.scoreCheck && draft.scoreCheck[1] ? ' class="ph-check"' : ''} aria-label="Gol ${esc(f.away)}"></div>` : ''}</div>`).join('') : '';
         app.innerHTML = header() + `<p style="margin:0 0 12px;color:var(--muted);font-size:13px">Giornata ${round.number} · ${esc(TB.capital(TB.longDate(round.date)))}</p>` + photoCard +
-          (draft ? `<div class="ph-card"><h2>Pronostici</h2><p>Tocca 1, X o 2 come sulla schedina. La stella ☆ indica la partita bonus.</p>${rows}</div>` : '') +
-          `<div class="ph-bar" id="phBar"><div class="ph-bar-inner"><small></small><button class="btn btn-primary" type="button" id="sendBtn">Invia al banco</button></div></div>`;
+          (draft ? `<div class="ph-card"><h2>Pronostici</h2><p>Tocca 1, X o 2 come sulla schedina. La stella ☆ indica la partita bonus. Controlla tutto prima di confermare: sul PC viene salvata subito.</p>${rows}</div>` : '') +
+          `<div class="ph-bar" id="phBar"><div class="ph-bar-inner"><small></small><button class="btn btn-primary" type="button" id="sendBtn">Conferma e salva</button></div></div>`;
         bind(); updateBar();
       }
 
@@ -586,38 +591,57 @@
       function send() {
         if (missingInfo() || !connected) return;
         const known = state.participants.find(p => p.id === draft.id);
-        const proposalId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-        const ok = sync.send({ type: 'ticket-proposal', proposalId, roundId: round.id, ticket: { id: draft.id, name: known ? known.name : draft.name.trim(), picks: draft.picks.slice(), bonus: draft.bonus, score: draft.score.slice() }, photo });
-        if (!ok) { TB.toast('Invio non riuscito: controlla il Wi-Fi.', 'error'); updateBar(); return; }
-        sent.set(proposalId, { id: draft.id, draft, photo, preview });
-        // Altre schedine dalla stessa foto: si passa subito alla prossima, il banco conferma intanto.
-        if (pending.length) { TB.toast(`N. ${pad(draft.id)} inviata al banco`); nextFromSheet(false); return; }
-        sending = { proposalId, id: draft.id };
-        app.insertAdjacentHTML('beforeend', `<div class="modal-backdrop" id="waiting"><div class="modal ph-done" role="alertdialog" aria-live="polite"><div class="big"><span class="spinner" style="width:42px;height:42px;border-width:4px"></span></div><h2>Inviata al banco</h2><p class="modal-text">Attendi che la barista la confermi sul PC.</p></div></div>`);
+        transmit({ id: draft.id, name: known ? known.name : draft.name.trim(), draft, photo, preview }, false, true);
+      }
+
+      // Manda la schedina al PC, che la salva e risponde. current: e' quella aperta sullo schermo.
+      function transmit(item, replace, current) {
+        const proposalId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36), d = item.draft;
+        const ok = sync.send({ type: 'ticket-proposal', proposalId, roundId: round.id, replace, ticket: { id: item.id, name: item.name, picks: d.picks.slice(), bonus: d.bonus, score: d.score.slice() } });
+        if (!ok) { onRejected(item, current, 'Il telefono non è collegato al PC: controlla il Wi-Fi.'); return; }
+        item.timer = setTimeout(() => { if (take(proposalId)) onRejected(item, sending === item, 'Il PC non ha risposto: controlla che la pagina Classifica sia aperta sul PC del bar.'); }, 12000);
+        sent.set(proposalId, item);
+        if (!current) return;
+        // Altre schedine dalla stessa foto: si passa subito alla prossima, il PC salva intanto.
+        if (pending.length) { nextFromSheet(false); return; }
+        sending = item;
+        app.insertAdjacentHTML('beforeend', `<div class="modal-backdrop" id="waiting"><div class="modal ph-done" role="alertdialog" aria-live="polite"><div class="big"><span class="spinner" style="width:42px;height:42px;border-width:4px"></span></div><h2>Salvataggio sul PC…</h2></div></div>`);
         updateBar();
       }
 
-      function onConfirmed(m) {
-        const s = sent.get(m.proposalId); if (!s) return;
-        sent.delete(m.proposalId);
-        if (!sending || m.proposalId !== sending.proposalId) { TB.toast(`Schedina N. ${pad(s.id)} salvata dal banco`); return; }
-        const id = sending.id; sending = null;
-        $('#waiting')?.remove();
-        TB.openModal(`<div class="ph-done"><div class="big">✓</div><h2 id="modalTitle">Schedina N. ${pad(id)} salvata</h2><p class="modal-text">Il banco l’ha confermata.</p><div class="modal-actions" style="justify-content:center"><button class="btn btn-primary ph-big" type="button" data-next autofocus>📷 Fotografa la prossima</button></div></div>`, { dismissable: false, onClose: () => { draft = null; photo = null; preview = null; render(); scrollTo(0, 0); } }).querySelector('[data-next]').addEventListener('click', () => { TB.closeModal(); setTimeout(() => $('#photoBtn')?.click(), 50); });
+      function take(proposalId) { const item = sent.get(proposalId); if (item) { sent.delete(proposalId); clearTimeout(item.timer); } return item; }
+      function stopWaiting() { sending = null; $('#waiting')?.remove(); updateBar(); }
+      // Una finestra alla volta: le risposte che arrivano insieme aspettano il loro turno.
+      function whenFree(show) { if ($('.modal-backdrop')) setTimeout(() => whenFree(show), 250); else show(); }
+      function clearDraft() { draft = null; photo = null; preview = null; render(); scrollTo(0, 0); }
+      // Riapre una schedina gia' inviata, tenendo in fila quella che si stava guardando.
+      function reopen(item) { if (draft) pending.unshift({ t: null, draft, photo, preview }); restore(item); }
+
+      function onConfirmed(item, current) {
+        if (!current) { TB.toast(`Schedina N. ${pad(item.id)} salvata`); return; }
+        stopWaiting();
+        TB.openModal(`<div class="ph-done"><div class="big">✓</div><h2 id="modalTitle">Schedina N. ${pad(item.id)} salvata</h2><div class="modal-actions" style="justify-content:center"><button class="btn btn-primary ph-big" type="button" data-next autofocus>📷 Fotografa la prossima</button></div></div>`, { dismissable: false, onClose: clearDraft }).querySelector('[data-next]').addEventListener('click', () => { TB.closeModal(); setTimeout(() => $('#photoBtn')?.click(), 50); });
         load(true);
       }
-      function onRejected(m) {
-        const s = sent.get(m.proposalId); if (!s) return;
-        sent.delete(m.proposalId);
-        const current = sending && m.proposalId === sending.proposalId;
-        if (current) { sending = null; $('#waiting')?.remove(); updateBar(); }
-        const el = TB.openModal(`<h2 id="modalTitle">Schedina N. ${pad(s.id)} non salvata</h2><p class="modal-text">${esc(m.reason || 'Il banco ha scartato la schedina.')} Puoi correggerla e inviarla di nuovo.</p><div class="modal-actions">${current ? '' : `<button class="btn btn-primary" type="button" data-fix>Correggila ora</button>`}<button class="btn${current ? ' btn-primary' : ''}" type="button" data-close autofocus>${current ? 'Ok' : 'Dopo'}</button></div>`);
-        // Scartata mentre si guardava un'altra schedina: la rimetto in fila per correggerla.
-        if (!current) {
-          const back = { t: null, draft: s.draft, photo: s.photo, preview: s.preview };
-          el.querySelector('[data-fix]').addEventListener('click', () => { if (draft) pending.unshift({ t: null, draft, photo, preview }); restore(back); TB.closeModal(); });
-          el.querySelector('[data-close]').addEventListener('click', () => pending.push(back));
-        }
+
+      function onExists(item, current) {
+        if (current) stopWaiting();
+        whenFree(() => {
+          const el = TB.openModal(`<h2 id="modalTitle">Sostituire la schedina N. ${pad(item.id)}?</h2><p class="modal-text">${esc(item.name)} ha già una schedina diversa per questa giornata.</p><div class="modal-actions"><button class="btn btn-primary" type="button" data-replace>Sostituisci</button><button class="btn" type="button" data-fix>Correggi</button><button class="btn btn-ghost" type="button" data-keep>Tieni quella di prima</button></div>`, { dismissable: false });
+          el.querySelector('[data-replace]').addEventListener('click', () => { TB.closeModal(); transmit(item, true, current); });
+          el.querySelector('[data-fix]').addEventListener('click', () => { TB.closeModal(); if (!current) reopen(item); });
+          el.querySelector('[data-keep]').addEventListener('click', () => { TB.closeModal(); if (current && !nextFromSheet(false)) clearDraft(); });
+        });
+      }
+
+      function onRejected(item, current, reason) {
+        if (current) stopWaiting();
+        whenFree(() => {
+          const el = TB.openModal(`<h2 id="modalTitle">Schedina N. ${pad(item.id)} non confermata</h2><p class="modal-text">${esc(reason || 'Il PC non l’ha salvata.')} Poi premi di nuovo “Conferma e salva”.</p><div class="modal-actions">${current ? '' : `<button class="btn btn-primary" type="button" data-fix>Riaprila ora</button>`}<button class="btn${current ? ' btn-primary' : ''}" type="button" data-later autofocus>${current ? 'Ok' : 'Dopo'}</button></div>`, { dismissable: false });
+          el.querySelector('[data-fix]')?.addEventListener('click', () => { TB.closeModal(); reopen(item); });
+          // Non salvata mentre si guardava un'altra schedina: resta in fila.
+          el.querySelector('[data-later]').addEventListener('click', () => { TB.closeModal(); if (current) return; pending.push({ t: null, draft: item.draft, photo: item.photo, preview: item.preview }); if (!draft) nextFromSheet(false); });
+        });
       }
       function restore(item) { draft = item.draft; photo = item.photo; preview = item.preview; render(); scrollTo(0, 0); }
 
@@ -635,8 +659,8 @@
       }
 
       sync = TB.connectSync(m => {
-        if (m.type === 'ticket-confirmed') onConfirmed(m);
-        else if (m.type === 'ticket-rejected') onRejected(m);
+        const reply = { 'ticket-confirmed': onConfirmed, 'ticket-exists': onExists, 'ticket-rejected': onRejected }[m.type];
+        if (reply) { const item = take(m.proposalId); if (item) reply(item, sending === item, m.reason); }
         else if (m.type === 'state-changed' && !draft) load();
       }, setConn);
       setInterval(() => { if (connected) sync.send({ type: 'phone-hello' }); }, 20000);
