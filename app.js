@@ -164,21 +164,25 @@
 
   // Salvataggio con indicatore visibile al posto dei vecchi avvisi bloccanti.
   function createSaver(getState, onConflict) {
-    let timer = null, running = false, again = false;
+    let timer = null, running = false, again = false, waiting = [];
     const show = (text, kind) => { const badge = $('#saveState'); if (badge) { badge.textContent = text; badge.dataset.kind = kind; } };
     async function run() {
       timer = null;
       if (running) { again = true; return; }
       running = true; show('Salvataggio…', 'busy');
-      try { await saveState(getState()); show('Salvato', 'ok'); }
+      const answer = (list, ok) => list.forEach(resolve => resolve(ok));
+      const included = waiting; waiting = [];
+      try { await saveState(getState()); show('Salvato', 'ok'); answer(included, true); }
       catch (error) {
-        if (error instanceof ConflictError) { show('Aggiornato da un\'altra finestra', 'warn'); onConflict && onConflict(); }
-        else { show('Non salvato · riprovo', 'error'); setTimeout(schedule, 4000); }
+        if (error instanceof ConflictError) { show('Aggiornato da un\'altra finestra', 'warn'); if (onConflict) await onConflict(); answer(included.concat(waiting), false); waiting = []; }
+        else { waiting = included.concat(waiting); show('Non salvato · riprovo', 'error'); setTimeout(schedule, 4000); }
       }
       finally { running = false; if (again) { again = false; schedule(); } }
     }
     function schedule() { clearTimeout(timer); show('Modifiche da salvare', 'busy'); timer = setTimeout(run, 250); }
-    return { schedule, now: run, get pending() { return !!timer || running || again; } };
+    // Salva subito: true quando i dati sono su disco, false se un'altra finestra li ha cambiati (gia' ricaricati).
+    function save() { return new Promise(resolve => { waiting.push(resolve); clearTimeout(timer); run(); }); }
+    return { schedule, now: run, save, get pending() { return !!timer || running || again; } };
   }
 
   /* ---------- Dati partite (ESPN, gratuito) ---------- */
