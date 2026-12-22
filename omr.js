@@ -379,9 +379,13 @@
       return { pick: SIGNS[first[1]], why: 'ok', v };
     });
     // Bonus: la riga con molta piu' scrittura delle altre accanto alla stella, e il risultato scritto.
-    let bonus = -1, score = [null, null], scoreConf = [0, 0];
+    let bonus = -1, score = [null, null], scoreConf = [0, 0], bonusSure = false;
     const b = readBonus(im, H, L, shifts);
-    if (b) { bonus = b.row; score = b.score; scoreConf = b.conf; }
+    if (b) {
+      bonus = b.row; bonusSure = b.rowSure;
+      const g = guessScore(b.nums, picks[bonus].pick);
+      score = g.score; scoreConf = bonusSure ? g.conf : g.conf.map(c => Math.min(c, 0.5));
+    }
     else {
       // schedina senza le posizioni dei "__": misura semplice dell'inchiostro accanto alla stella
       const sv = rows.map((r, ri) => {
@@ -390,9 +394,10 @@
         return sc.col * (anyColor ? 1 : 0) + sc.dark;
       });
       const sb = median(sv), ranked = sv.map((v, i) => [v - sb, i]).sort((a, b) => b[0] - a[0]);
-      bonus = ranked[0][0] > 0.03 && ranked[0][0] > Math.max(ranked[1][0], 0.005) * 2.5 ? ranked[0][1] : -1;
+      bonus = ranked[0][1]; bonusSure = ranked[0][0] > 0.03 && ranked[0][0] > Math.max(ranked[1][0], 0.005) * 2.5;
+      const g = guessScore([null, null], picks[bonus].pick); score = g.score; scoreConf = [0, 0];
     }
-    return { picks, bonus, score, scoreConf, rows, shifts };
+    return { picks, bonus, bonusSure, score, scoreConf, rows, shifts };
   }
 
   /* ---------- 5. Partita bonus e risultato scritto a mano ---------- */
@@ -572,14 +577,45 @@
         parts.push([g, g.x0, g.x0 + cut - 1], [g, g.x0 + cut + 1, g.x1]);
       } else parts.push([g, g.x0, g.x1]);
     }
-    let value = 0, conf = 1;
-    const digits = [];
-    for (const [g, x0, x1] of parts) {
-      const p = classify(toMnist(ink, W, g, x0, x1)); if (!p) return null;
-      let d = 0; for (let i = 1; i < 10; i++) if (p[i] > p[d]) d = i;
-      value = value * 10 + d; conf = Math.min(conf, p[d]); digits.push(d);
+    const probs = [];
+    for (const [g, x0, x1] of parts) { const p = classify(toMnist(ink, W, g, x0, x1)); if (!p) return null; probs.push(p); }
+    return { probs };
+  }
+  // Quanto la scrittura somiglia al numero v (0..MAXG): cifre giuste nel numero giusto di pezzi.
+  const MAXG = 15;
+  function likelihood(num) {
+    const L = new Float64Array(MAXG + 1);
+    for (let v = 0; v <= MAXG; v++) {
+      if (!num) { L[v] = 1; continue; } // niente di leggibile: decide la plausibilita'
+      const ds = String(v).split('').map(Number), P = num.probs;
+      if (ds.length === P.length) L[v] = ds.reduce((m, d, k) => m * P[k][d], 1);
+      else if (ds.length === 1) L[v] = 0.02 * Math.max(...P.map(p => p[v]));           // un pezzo in piu' (sbavatura?)
+      else L[v] = 0.02 * P[0][ds[0]] * 0.1 + 0.002 * P[0][ds[ds.length - 1]];        // due cifre lette come una
+      L[v] = Math.max(L[v], 1e-6);
     }
-    return { value, conf, digits };
+    return L;
+  }
+  // Risultati piu' comuni nel calcio (Poisson, un po' di vantaggio in casa).
+  // Prior morbido: decide solo quando la scrittura e' davvero ambigua (anche 10:0 deve restare possibile).
+  function poisson(lambda) { const out = new Float64Array(MAXG + 1); let f = 1; for (let k = 0; k <= MAXG; k++) { if (k) f *= k; out[k] = Math.sqrt(0.85 * Math.exp(-lambda) * Math.pow(lambda, k) / f + 0.15 / (MAXG + 1)); } return out; }
+  const PRIOR = [poisson(1.45), poisson(1.15)];
+  // Sceglie sempre un risultato: scrittura x plausibilita' x coerenza con il segno messo (1, X, 2).
+  function guessScore(nums, pick) {
+    const Lh = likelihood(nums[0]), La = likelihood(nums[1]);
+    // il segno conta poco: chi gioca di solito scrive un risultato coerente, ma non e' obbligato
+    let best = null;
+    for (let h = 0; h <= MAXG; h++) for (let a = 0; a <= MAXG; a++) {
+      const sign = h > a ? '1' : h === a ? 'X' : '2', agree = !pick || sign === pick ? 1 : 0.35;
+      const v = Lh[h] * La[a] * PRIOR[0][h] * PRIOR[1][a] * agree;
+      if (!best || v > best.v) best = { h, a, v };
+    }
+    // sicurezza di ogni numero: solo da quello che e' scritto (cifra illeggibile = da controllare)
+    const conf = [[Lh, PRIOR[0], best.h, nums[0]], [La, PRIOR[1], best.a, nums[1]]].map(([L, P, v, n]) => {
+      if (!n) return 0.3;
+      let tot = 0; for (let k = 0; k <= MAXG; k++) tot += L[k] * P[k];
+      return L[v] * P[v] / tot;
+    });
+    return { score: [best.h, best.a], conf };
   }
   // Riga del bonus (piu' scrittura delle altre accanto alla stella) e risultato scritto.
   function readBonus(im, H, L, shifts) {
@@ -594,10 +630,10 @@
     const amount = Z.rowY.map((_, ri) => blobs.reduce((sum, side, k) => sum + side[ri].reduce((m, g) => m + g.mass, 0) / inks[k][ri].length, 0));
    
     const ranked = amount.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
-    const row = ranked[0][0] > 0.01 && ranked[0][0] > Math.max(ranked[1][0], 0.003) * 2.5 ? ranked[0][1] : -1;
-    if (row < 0) return { row, score: [null, null], conf: [0, 0], amount };
+    // la riga con piu' scrittura: sicura se stacca bene le altre, altrimenti e' la migliore ipotesi
+    const row = ranked[0][1], rowSure = ranked[0][0] > 0.01 && ranked[0][0] > Math.max(ranked[1][0], 0.003) * 2.5;
     const nums = [0, 1].map(k => readNumber(inks[k][row], samples[k][row].W, blobs[k][row]));
-    return { row, score: nums.map(n => n && n.conf >= 0.6 && n.value <= 30 ? n.value : null), conf: nums.map(n => n ? n.conf : 0), amount };
+    return { row, rowSure, nums, amount };
   }
 
   /* ---------- Foto con i segni letti, per il controllo sul telefono ---------- */
@@ -629,7 +665,7 @@
       picks: r ? r.picks.map(p => p.pick) : null,
       unsure: r ? r.picks.map((p, i) => p.pick && p.why === 'ok' ? -1 : i).filter(i => i >= 0) : [],
       doubles: r ? r.picks.map((p, i) => p.why === 'doppia' ? i : -1).filter(i => i >= 0) : [],
-      bonus: r ? r.bonus : -1,
+      bonus: r ? r.bonus : -1, bonusSure: r ? !!r.bonusSure : false,
       score: r ? r.score : [null, null], scoreConf: r ? r.scoreConf.map(c => +c.toFixed(2)) : [0, 0],
       corners: t.marks.map(m => ({ x: m.x / t.scale, y: m.y / t.scale }))
     };

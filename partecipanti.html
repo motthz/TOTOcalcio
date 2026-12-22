@@ -523,7 +523,9 @@
         parts.push(got ? `Letti ${got} segni su ${t.picks.length}.` : 'Non vedo segni: inseriscili qui sotto.');
         if (t.unsure.length) parts.push(`Controlla le righe evidenziate${t.doubles.length ? ' (alcune hanno più segni)' : ''}.`);
         const sc = draft.score, readBoth = t.bonus >= 0 && sc[0] !== null && sc[1] !== null;
-        parts.push(t.bonus < 0 ? 'Scegli la partita bonus.' : readBoth ? `Bonus: letto ${sc[0]}:${sc[1]}${draft.scoreCheck.some(Boolean) ? ', controlla il numero evidenziato' : ''}.` : sc[0] !== null || sc[1] !== null ? 'Bonus trovato: completa il risultato.' : 'Bonus trovato: scrivi il risultato.');
+        parts.push(t.bonus < 0 ? 'Scegli la partita bonus.' : !readBoth ? 'Bonus trovato: scrivi il risultato.'
+          : !t.bonusSure ? `Bonus: stella poco chiara, ho messo ${sc[0]}:${sc[1]}: controlla partita e risultato.`
+          : `Bonus: ${sc[0]}:${sc[1]}${draft.scoreCheck.some(Boolean) ? ', controlla il numero evidenziato' : ''}.`);
         el.textContent = parts.join(' ');
         el.className = 'form-msg ' + (got === t.picks.length && !t.unsure.length && code ? 'ok' : 'warn');
         return true;
