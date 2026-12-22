@@ -16,7 +16,43 @@
     { code: 'esp.2', name: 'Segunda División', weight: .75, niche: true },
     { code: 'ger.2', name: '2. Bundesliga', weight: .75, niche: true }
   ];
-  const LEAGUE_BY_CODE = Object.fromEntries(LEAGUES.map(l => [l.code, l]));
+  // Campionati di riserva: si scaricano e si usano solo se quelli sopra non bastano per 14 partite.
+  // reserve = ordine di priorita' (1 prima di 2, 2 prima di 3).
+  const RESERVE_LEAGUES = [
+    { code: 'uefa.nations', name: 'Nations League', weight: 1.3, reserve: 1 },
+    { code: 'uefa.euroq', name: 'Qualificazioni Europei', weight: 1.3, reserve: 1 },
+    { code: 'fifa.worldq.uefa', name: 'Qualificazioni Mondiali', weight: 1.3, reserve: 1 },
+    { code: 'uefa.euro', name: 'Europei', weight: 1.3, reserve: 1 },
+    { code: 'fifa.world', name: 'Mondiali', weight: 1.3, reserve: 1 },
+    { code: 'ita.coppa_italia', name: 'Coppa Italia', italian: true, weight: 1.3, reserve: 1 },
+    { code: 'bel.1', name: 'Pro League (Belgio)', weight: 1, reserve: 1 },
+    { code: 'sco.1', name: 'Premiership (Scozia)', weight: 1, reserve: 1 },
+    { code: 'gre.1', name: 'Super League (Grecia)', weight: 1, reserve: 1 },
+    { code: 'aut.1', name: 'Bundesliga (Austria)', weight: 1, reserve: 1 },
+    { code: 'den.1', name: 'Superliga (Danimarca)', weight: .9, reserve: 1 },
+    { code: 'fra.2', name: 'Ligue 2', weight: .9, reserve: 1 },
+    { code: 'ned.2', name: 'Eerste Divisie', weight: .8, reserve: 1 },
+    { code: 'eng.3', name: 'League One', weight: .8, reserve: 1 },
+    { code: 'eng.4', name: 'League Two', weight: .7, reserve: 1 },
+    { code: 'swe.1', name: 'Allsvenskan (Svezia)', weight: 1, reserve: 2 },
+    { code: 'nor.1', name: 'Eliteserien (Norvegia)', weight: 1, reserve: 2 },
+    { code: 'fifa.friendly', name: 'Amichevoli nazionali', weight: 1, reserve: 2 },
+    { code: 'bra.1', name: 'Brasileirão', weight: 1, reserve: 2 },
+    { code: 'arg.1', name: 'Liga Profesional (Argentina)', weight: 1, reserve: 2 },
+    { code: 'usa.1', name: 'MLS (Stati Uniti)', weight: 1, reserve: 2 },
+    { code: 'mex.1', name: 'Liga MX (Messico)', weight: .8, reserve: 2 },
+    { code: 'bra.2', name: 'Brasileirão Série B', weight: 1, reserve: 3 },
+    { code: 'uru.1', name: 'Liga Uruguaya', weight: 1, reserve: 3 },
+    { code: 'chi.1', name: 'Primera División (Cile)', weight: 1, reserve: 3 },
+    { code: 'col.1', name: 'Primera A (Colombia)', weight: 1, reserve: 3 },
+    { code: 'ecu.1', name: 'LigaPro (Ecuador)', weight: .9, reserve: 3 },
+    { code: 'per.1', name: 'Liga 1 (Perù)', weight: .9, reserve: 3 },
+    { code: 'aus.1', name: 'A-League (Australia)', weight: .9, reserve: 3 },
+    { code: 'jpn.1', name: 'J1 League (Giappone)', weight: .9, reserve: 3 },
+    { code: 'chn.1', name: 'Super League (Cina)', weight: .8, reserve: 3 }
+  ];
+  const ALL_LEAGUES = LEAGUES.concat(RESERVE_LEAGUES);
+  const LEAGUE_BY_CODE = Object.fromEntries(ALL_LEAGUES.map(l => [l.code, l]));
 
   const COUNTRIES = [
     { code: 'IT', name: 'Italia', svg: '<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ce2b37"/>' },
@@ -28,23 +64,54 @@
     { code: 'FR', name: 'Francia', svg: '<rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ed2939"/>' },
     { code: 'PT', name: 'Portogallo', svg: '<rect width="10" height="16" fill="#006600"/><rect x="10" width="14" height="16" fill="#ff0000"/>' },
     { code: 'NL', name: 'Paesi Bassi', svg: '<rect width="24" height="5.34" fill="#ae1c28"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#21468b"/>' },
-    { code: 'TR', name: 'Turchia', svg: '<rect width="24" height="16" fill="#e30a17"/><circle cx="9" cy="8" r="5" fill="#fff"/><circle cx="11" cy="8" r="4" fill="#e30a17"/><path d="m16 5 .8 2.2 2.3.1-1.8 1.4.7 2.2-2-1.3-1.9 1.3.7-2.2-1.8-1.4 2.3-.1z" fill="#fff"/>' }
+    { code: 'TR', name: 'Turchia', svg: '<rect width="24" height="16" fill="#e30a17"/><circle cx="9" cy="8" r="5" fill="#fff"/><circle cx="11" cy="8" r="4" fill="#e30a17"/><path d="m16 5 .8 2.2 2.3.1-1.8 1.4.7 2.2-2-1.3-1.9 1.3.7-2.2-1.8-1.4 2.3-.1z" fill="#fff"/>' },
+    { code: 'BE', name: 'Belgio', svg: '<rect width="8" height="16" fill="#000"/><rect x="8" width="8" height="16" fill="#fae042"/><rect x="16" width="8" height="16" fill="#ed2939"/>' },
+    { code: 'SCO', name: 'Scozia', svg: '<rect width="24" height="16" fill="#005eb8"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="3"/>' },
+    { code: 'GR', name: 'Grecia', svg: '<rect y="0.00" width="24" height="1.80" fill="#0d5eaf"/><rect y="1.78" width="24" height="1.80" fill="#fff"/><rect y="3.56" width="24" height="1.80" fill="#0d5eaf"/><rect y="5.33" width="24" height="1.80" fill="#fff"/><rect y="7.11" width="24" height="1.80" fill="#0d5eaf"/><rect y="8.89" width="24" height="1.80" fill="#fff"/><rect y="10.67" width="24" height="1.80" fill="#0d5eaf"/><rect y="12.44" width="24" height="1.80" fill="#fff"/><rect y="14.22" width="24" height="1.80" fill="#0d5eaf"/><rect width="8.9" height="8.9" fill="#0d5eaf"/><path d="M4.45 0v8.9M0 4.45h8.9" stroke="#fff" stroke-width="1.8"/>' },
+    { code: 'AT', name: 'Austria', svg: '<rect width="24" height="5.34" fill="#ed2939"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#ed2939"/>' },
+    { code: 'DK', name: 'Danimarca', svg: '<rect width="24" height="16" fill="#c8102e"/><path d="M8.5 0v16M0 8h24" stroke="#fff" stroke-width="2.6"/>' },
+    { code: 'SE', name: 'Svezia', svg: '<rect width="24" height="16" fill="#006aa7"/><path d="M8.5 0v16M0 8h24" stroke="#fecc00" stroke-width="3"/>' },
+    { code: 'NO', name: 'Norvegia', svg: '<rect width="24" height="16" fill="#ba0c2f"/><path d="M8.5 0v16M0 8h24" stroke="#fff" stroke-width="4"/><path d="M8.5 0v16M0 8h24" stroke="#00205b" stroke-width="2"/>' },
+    { code: 'US', name: 'Stati Uniti', svg: '<rect y="0.00" width="24" height="2.31" fill="#b22234"/><rect y="2.29" width="24" height="2.31" fill="#fff"/><rect y="4.57" width="24" height="2.31" fill="#b22234"/><rect y="6.86" width="24" height="2.31" fill="#fff"/><rect y="9.14" width="24" height="2.31" fill="#b22234"/><rect y="11.43" width="24" height="2.31" fill="#fff"/><rect y="13.71" width="24" height="2.31" fill="#b22234"/><rect width="11" height="9.14" fill="#3c3b6e"/><path d="M2 2.4h7M2 4.6h7M2 6.8h7" stroke="#fff" stroke-width="1" stroke-dasharray="1 1"/>' },
+    { code: 'BR', name: 'Brasile', svg: '<rect width="24" height="16" fill="#009739"/><path d="M12 1.8L22 8l-10 6.2L2 8z" fill="#fedd00"/><circle cx="12" cy="8" r="3.4" fill="#012169"/>' },
+    { code: 'AR', name: 'Argentina', svg: '<rect width="24" height="5.34" fill="#74acdf"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#74acdf"/><circle cx="12" cy="8" r="1.7" fill="#f6b40e"/>' },
+    { code: 'MX', name: 'Messico', svg: '<rect width="8" height="16" fill="#006847"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ce1126"/><circle cx="12" cy="8" r="2" fill="#8c6239"/>' },
+    { code: 'UY', name: 'Uruguay', svg: '<rect y="0.00" width="24" height="1.78" fill="#fff"/><rect y="1.78" width="24" height="1.78" fill="#0038a8"/><rect y="3.56" width="24" height="1.78" fill="#fff"/><rect y="5.33" width="24" height="1.78" fill="#0038a8"/><rect y="7.11" width="24" height="1.78" fill="#fff"/><rect y="8.89" width="24" height="1.78" fill="#0038a8"/><rect y="10.67" width="24" height="1.78" fill="#fff"/><rect y="12.44" width="24" height="1.78" fill="#0038a8"/><rect y="14.22" width="24" height="1.78" fill="#fff"/><rect width="9" height="8.89" fill="#fff"/><circle cx="4.5" cy="4.4" r="2.6" fill="#fcd116"/>' },
+    { code: 'CL', name: 'Cile', svg: '<rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#d52b1e"/><rect width="8" height="8" fill="#0039a6"/><path d="M4 1.6l1.42 4.34-3.70-2.69h4.56l-3.70 2.69z" fill="#fff"/>' },
+    { code: 'CO', name: 'Colombia', svg: '<rect width="24" height="8" fill="#fcd116"/><rect y="8" width="24" height="4" fill="#003893"/><rect y="12" width="24" height="4" fill="#ce1126"/>' },
+    { code: 'EC', name: 'Ecuador', svg: '<rect width="24" height="8" fill="#ffdd00"/><rect y="8" width="24" height="4" fill="#034ea2"/><rect y="12" width="24" height="4" fill="#ed1c24"/><circle cx="12" cy="8" r="2.4" fill="#8c6239"/>' },
+    { code: 'PE', name: 'Perù', svg: '<rect width="8" height="16" fill="#d91023"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#d91023"/>' },
+    { code: 'AU', name: 'Australia', svg: '<rect width="24" height="16" fill="#012169"/><path d="M0 0l12 8M12 0L0 8" stroke="#fff" stroke-width="1.6"/><path d="M6 0v8M0 4h12" stroke="#fff" stroke-width="2.6"/><path d="M6 0v8M0 4h12" stroke="#c8102e" stroke-width="1.4"/><path d="M6 10l1.18 3.62-3.08-2.24h3.80l-3.08 2.24z" fill="#fff"/><path d="M18 2.6l0.83 2.53-2.16-1.57h2.66l-2.16 1.57z" fill="#fff"/><path d="M18 11.1l0.83 2.53-2.16-1.57h2.66l-2.16 1.57z" fill="#fff"/><path d="M21.5 6.3l0.71 2.17-1.85-1.34h2.28l-1.85 1.34z" fill="#fff"/><path d="M14.8 7.1000000000000005l0.71 2.17-1.85-1.34h2.28l-1.85 1.34z" fill="#fff"/>' },
+    { code: 'JP', name: 'Giappone', svg: '<rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.6" fill="#bc002d"/>' },
+    { code: 'CN', name: 'Cina', svg: '<rect width="24" height="16" fill="#ee1c25"/><path d="M5 2.2l1.65 5.07-4.31-3.14h5.32l-4.31 3.14z" fill="#ff0"/><path d="M10 1.4l0.59 1.81-1.54-1.12h1.90l-1.54 1.12z" fill="#ff0"/><path d="M11.6 3.5999999999999996l0.59 1.81-1.54-1.12h1.90l-1.54 1.12z" fill="#ff0"/><path d="M11.6 6.2l0.59 1.81-1.54-1.12h1.90l-1.54 1.12z" fill="#ff0"/><path d="M10 8.2l0.59 1.81-1.54-1.12h1.90l-1.54 1.12z" fill="#ff0"/>' }
   ];
   const COUNTRY_BY_CODE = Object.fromEntries(COUNTRIES.map(country => [country.code, country]));
   const LEAGUE_COUNTRY = {
     'ita.1': 'IT', 'ita.2': 'IT', 'eng.1': 'ENG', 'eng.2': 'ENG',
     'esp.1': 'ES', 'esp.2': 'ES', 'ger.1': 'DE', 'ger.2': 'DE',
-    'fra.1': 'FR', 'por.1': 'PT', 'ned.1': 'NL', 'tur.1': 'TR'
+    'fra.1': 'FR', 'por.1': 'PT', 'ned.1': 'NL', 'tur.1': 'TR',
+    'ita.coppa_italia': 'IT', 'bel.1': 'BE', 'sco.1': 'SCO', 'gre.1': 'GR', 'aut.1': 'AT', 'den.1': 'DK',
+    'fra.2': 'FR', 'ned.2': 'NL', 'eng.3': 'ENG', 'eng.4': 'ENG', 'swe.1': 'SE', 'nor.1': 'NO',
+    'bra.1': 'BR', 'bra.2': 'BR', 'arg.1': 'AR', 'usa.1': 'US', 'mex.1': 'MX', 'uru.1': 'UY', 'chi.1': 'CL',
+    'col.1': 'CO', 'ecu.1': 'EC', 'per.1': 'PE', 'aus.1': 'AU', 'jpn.1': 'JP', 'chn.1': 'CN'
   };
   const CLUB_COUNTRY = {
     'cardiff city': 'WAL', 'swansea city': 'WAL', 'wrexham': 'WAL',
-    'newport county': 'WAL', 'merthyr town': 'WAL', 'fc andorra': 'AD'
+    'newport county': 'WAL', 'merthyr town': 'WAL', 'fc andorra': 'AD',
+    // Paesi senza bandiera nell'app: meglio nessuna bandiera che quella sbagliata.
+    'toronto fc': 'CA', 'cf montréal': 'CA', 'cf montreal': 'CA', 'vancouver whitecaps': 'CA', 'vancouver whitecaps fc': 'CA',
+    'wellington phoenix': 'NZ', 'wellington phoenix fc': 'NZ', 'auckland fc': 'NZ'
   };
+
+  // Competizioni tra nazionali: la bandiera e' quella della squadra stessa.
+  const NATIONAL_LEAGUES = new Set(['uefa.nations', 'uefa.euroq', 'fifa.worldq.uefa', 'uefa.euro', 'fifa.world', 'fifa.friendly']);
+  const COUNTRY_BY_NAME = Object.fromEntries(COUNTRIES.map(country => [country.name.toLocaleLowerCase('it'), country.code]));
 
   function countryForTeam(team, leagueCode, selectedCountry) {
     const selected = COUNTRY_BY_CODE[String(selectedCountry || '').toUpperCase()];
     if (selected) return selected.code;
     const name = (typeof team === 'string' ? team : teamName(team)).trim().toLocaleLowerCase('it');
+    if (NATIONAL_LEAGUES.has(leagueCode)) return COUNTRY_BY_NAME[name] || '';
     return (leagueCode && CLUB_COUNTRY[name]) || LEAGUE_COUNTRY[leagueCode] || '';
   }
 
@@ -65,6 +132,21 @@
     'Real Betis': 'Betis', 'Bayer Leverkusen': 'Leverkusen', 'Bayer 04 Leverkusen': 'Leverkusen'
   };
 
+  // Nazionali: ESPN usa i nomi inglesi.
+  const NATIONAL_ALIASES = {
+    'Italy': 'Italia', 'England': 'Inghilterra', 'Wales': 'Galles', 'Scotland': 'Scozia', 'Northern Ireland': 'Irlanda del Nord',
+    'Republic of Ireland': 'Irlanda', 'Ireland': 'Irlanda', 'Spain': 'Spagna', 'Germany': 'Germania', 'France': 'Francia', 'Portugal': 'Portogallo',
+    'Netherlands': 'Paesi Bassi', 'Belgium': 'Belgio', 'Türkiye': 'Turchia', 'Turkey': 'Turchia', 'Greece': 'Grecia', 'Denmark': 'Danimarca',
+    'Sweden': 'Svezia', 'Norway': 'Norvegia', 'Finland': 'Finlandia', 'Iceland': 'Islanda', 'Switzerland': 'Svizzera', 'Croatia': 'Croazia',
+    'Bosnia-Herzegovina': 'Bosnia', 'Bosnia and Herzegovina': 'Bosnia', 'North Macedonia': 'Macedonia del Nord', 'Hungary': 'Ungheria', 'Poland': 'Polonia',
+    'Czechia': 'Rep. Ceca', 'Czech Republic': 'Rep. Ceca', 'Slovakia': 'Slovacchia', 'Ukraine': 'Ucraina', 'Belarus': 'Bielorussia', 'Russia': 'Russia',
+    'Moldova': 'Moldavia', 'Lithuania': 'Lituania', 'Latvia': 'Lettonia', 'Cyprus': 'Cipro', 'Luxembourg': 'Lussemburgo', 'Azerbaijan': 'Azerbaigian',
+    'Kazakhstan': 'Kazakistan', 'Israel': 'Israele', 'Faroe Islands': 'Isole Faroe', 'Gibraltar': 'Gibilterra', 'United States': 'Stati Uniti',
+    'Mexico': 'Messico', 'Brazil': 'Brasile', 'Chile': 'Cile', 'Peru': 'Perù', 'Japan': 'Giappone', 'China': 'Cina', 'China PR': 'Cina', 'South Korea': 'Corea del Sud',
+    'Morocco': 'Marocco', 'Egypt': 'Egitto', 'Ivory Coast': 'Costa d\'Avorio', 'Cameroon': 'Camerun', 'South Africa': 'Sudafrica', 'New Zealand': 'Nuova Zelanda',
+    'Saudi Arabia': 'Arabia Saudita', 'Cape Verde': 'Capo Verde', 'Jordan': 'Giordania'
+  };
+
   // Squadre piu' seguite: hanno piu' probabilita' di finire in schedina.
   const TEAM_WEIGHT = {
     'Inter': 12, 'Milan': 12, 'Juventus': 12, 'Napoli': 11, 'Roma': 10, 'Lazio': 9, 'Atalanta': 9, 'Fiorentina': 8, 'Bologna': 7, 'Torino': 6,
@@ -73,7 +155,9 @@
     'Real Madrid': 12, 'Barcelona': 12, 'Atlético Madrid': 10, 'Manchester City': 12, 'Manchester United': 11, 'Liverpool': 12, 'Arsenal': 11,
     'Chelsea': 11, 'Tottenham': 9, 'Newcastle United': 8, 'Aston Villa': 7, 'Bayern Monaco': 12, 'Borussia Dortmund': 10, 'Leverkusen': 8,
     'PSG': 11, 'Marsiglia': 7, 'Benfica': 9, 'Porto': 9, 'Sporting Lisbona': 9, 'Ajax': 9, 'PSV Eindhoven': 8, 'Feyenoord': 8,
-    'Galatasaray': 8, 'Fenerbahce': 8, 'Fenerbahçe': 8, 'Besiktas': 7, 'Beşiktaş': 7
+    'Galatasaray': 8, 'Fenerbahce': 8, 'Fenerbahçe': 8, 'Besiktas': 7, 'Beşiktaş': 7,
+    'Italia': 12, 'Francia': 9, 'Spagna': 9, 'Germania': 9, 'Inghilterra': 9, 'Portogallo': 8, 'Paesi Bassi': 8, 'Belgio': 7, 'Croazia': 7,
+    'Brasile': 9, 'Argentina': 9, 'Celtic': 7, 'Rangers': 7, 'Club Brugge': 6, 'Anderlecht': 6, 'Olympiacos': 6, 'Panathinaikos': 6
   };
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -164,27 +248,31 @@
 
   // Salvataggio con indicatore visibile al posto dei vecchi avvisi bloccanti.
   function createSaver(getState, onConflict) {
-    let timer = null, running = false, again = false;
+    let timer = null, running = false, again = false, waiting = [];
     const show = (text, kind) => { const badge = $('#saveState'); if (badge) { badge.textContent = text; badge.dataset.kind = kind; } };
     async function run() {
       timer = null;
       if (running) { again = true; return; }
       running = true; show('Salvataggio…', 'busy');
-      try { await saveState(getState()); show('Salvato', 'ok'); }
+      const answer = (list, ok) => list.forEach(resolve => resolve(ok));
+      const included = waiting; waiting = [];
+      try { await saveState(getState()); show('Salvato', 'ok'); answer(included, true); }
       catch (error) {
-        if (error instanceof ConflictError) { show('Aggiornato da un\'altra finestra', 'warn'); onConflict && onConflict(); }
-        else { show('Non salvato · riprovo', 'error'); setTimeout(schedule, 4000); }
+        if (error instanceof ConflictError) { show('Aggiornato da un\'altra finestra', 'warn'); if (onConflict) await onConflict(); answer(included.concat(waiting), false); waiting = []; }
+        else { waiting = included.concat(waiting); show('Non salvato · riprovo', 'error'); setTimeout(schedule, 4000); }
       }
       finally { running = false; if (again) { again = false; schedule(); } }
     }
     function schedule() { clearTimeout(timer); show('Modifiche da salvare', 'busy'); timer = setTimeout(run, 250); }
-    return { schedule, now: run, get pending() { return !!timer || running || again; } };
+    // Salva subito: true quando i dati sono su disco, false se un'altra finestra li ha cambiati (gia' ricaricati).
+    function save() { return new Promise(resolve => { waiting.push(resolve); clearTimeout(timer); run(); }); }
+    return { schedule, now: run, save, get pending() { return !!timer || running || again; } };
   }
 
   /* ---------- Dati partite (ESPN, gratuito) ---------- */
   function teamName(team) {
     const name = String((team && (team.displayName || team.name)) || '').trim();
-    return TEAM_ALIASES[name] || name;
+    return TEAM_ALIASES[name] || NATIONAL_ALIASES[name] || name;
   }
 
   // Sigla di 3 lettere (es. JUV, INT). Se manca, la ricavo dal nome.
@@ -424,7 +512,7 @@
   }
 
   window.TB = {
-    LEAGUES, LEAGUE_BY_CODE, TEAM_WEIGHT, COUNTRIES, countryForTeam, esc, pad, $, $$,
+    LEAGUES, RESERVE_LEAGUES, ALL_LEAGUES, LEAGUE_BY_CODE, TEAM_WEIGHT, COUNTRIES, countryForTeam, esc, pad, $, $$,
     isoDate, parseIso, nextSunday, addDays, compact, longDate, shortDate, capital, kickoffLabel,
     get session() { return session; }, get version() { return version; }, phoneCode, loadSession, loadState, saveState, createSaver, emptyState, normalizeState, firstRoundNumber, ConflictError,
     fetchLeague, parseScoreboard, makeCode, cleanCode, outcome, validScore, ticketScore, totals, rankPositions,

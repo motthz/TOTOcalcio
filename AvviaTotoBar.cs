@@ -19,8 +19,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Gestione schedine e classifica del bar in rete locale")]
 [assembly: AssemblyCompany("Toto Bar")]
 [assembly: AssemblyProduct("Toto Bar")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 internal static class AvviaTotoBar
 {
@@ -34,7 +34,7 @@ internal static class AvviaTotoBar
     private static readonly object CacheLock = new object();
     private static readonly CancellationTokenSource Stop = new CancellationTokenSource();
     private static readonly ManualResetEventSlim ServerReady = new ManualResetEventSlim(false);
-    private static readonly Regex LeaguePattern = new Regex("^[a-z]{3}\\.[0-9]$", RegexOptions.Compiled);
+    private static readonly Regex LeaguePattern = new Regex("^[a-z]{3,4}(\\.[a-z0-9_]{1,20}){1,2}$", RegexOptions.Compiled);
     private static readonly Regex DatesPattern = new Regex("^[0-9]{8}$", RegexOptions.Compiled);
     private static volatile bool ServerStarted;
 
