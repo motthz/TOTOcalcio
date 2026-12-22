@@ -34,7 +34,7 @@ internal static class AvviaTotoBar
     private static readonly object CacheLock = new object();
     private static readonly CancellationTokenSource Stop = new CancellationTokenSource();
     private static readonly ManualResetEventSlim ServerReady = new ManualResetEventSlim(false);
-    private static readonly Regex LeaguePattern = new Regex("^[a-z]{3}\\.[0-9]$", RegexOptions.Compiled);
+    private static readonly Regex LeaguePattern = new Regex("^[a-z]{3,4}(\\.[a-z0-9_]{1,20}){1,2}$", RegexOptions.Compiled);
     private static readonly Regex DatesPattern = new Regex("^[0-9]{8}$", RegexOptions.Compiled);
     private static volatile bool ServerStarted;
 

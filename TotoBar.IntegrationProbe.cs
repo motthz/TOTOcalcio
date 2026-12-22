@@ -95,6 +95,7 @@ internal static class TotoBarIntegrationProbe
         Check(File.Exists(Path.Combine(data, "stato.json")) && Directory.GetFiles(Path.Combine(data, "backup")).Length > 0, "file dati e copia di sicurezza creati");
 
         Check(Send("GET", root + "/api/sport?league=../x&dates=20261220").StatusCode == HttpStatusCode.BadRequest, "campionato non valido rifiutato");
+        Check(Send("GET", root + "/api/sport?league=uefa.nations&dates=20261220").StatusCode != HttpStatusCode.BadRequest, "campionato di riserva accettato");
         string today = DateTime.Today.ToString("yyyyMMdd");
         var sport = Send("GET", root + "/api/sport?league=ita.1&dates=" + today + "&fresh=1");
         var sportStatus = sport.StatusCode;

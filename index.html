@@ -73,7 +73,7 @@
     <div class="layout">
       <section class="panel" aria-labelledby="matchesTitle">
         <div class="panel-head">
-          <div><h2 id="matchesTitle">Le 14 partite</h2><p>Solo partite reali giocate la domenica. Proposta automatica: prima Serie A e Serie B, squadre più note e due incontri esteri di nicchia.</p></div>
+          <div><h2 id="matchesTitle">Le 14 partite</h2><p>Solo partite reali giocate la domenica. Proposta automatica: prima Serie A e Serie B, squadre più note e due incontri esteri di nicchia. Se non bastano, si aggiungono altri campionati.</p></div>
           <div class="panel-tools"><span class="pill" id="selectionCount">0 / 14</span><button class="btn btn-small" id="autoGenerate" type="button">Proponi 14 partite</button></div>
         </div>
         <div id="matchList"></div>
@@ -131,6 +131,7 @@
     let pool = [];             // partite reali disponibili
     let poolStatus = { loading: false, errors: [], offline: false, date: null };
     let previewPage = 0;
+    const SPARE = 6;           // partite in piu' oltre alle 14, per poterne cambiare qualcuna
     const saver = TB.createSaver(() => state, reloadAfterConflict);
 
     const ticketsCount = r => Object.keys(r.tickets || {}).length;
@@ -168,18 +169,34 @@
     /* ---------- Partite reali ---------- */
     async function loadPool(fresh = false) {
       const dates = [round.date]; // solo le partite giocate la domenica
-      poolStatus = { loading: true, errors: [], offline: false, date: round.date };
+      const status = poolStatus = { loading: true, errors: [], offline: false, date: round.date };
       renderNotices(); renderPool();
-      const jobs = [];
-      for (const league of TB.LEAGUES) for (const d of dates) jobs.push(TB.fetchLeague(league.code, TB.compact(d), fresh).then(r => ({ league, ...r })).catch(e => ({ league, error: e })));
-      const results = await Promise.all(jobs);
-      if (poolStatus.date !== round.date) return; // l'utente ha cambiato data nel frattempo
       const seen = new Set(), list = [];
-      results.forEach(r => {
-        if (r.error) { if (!poolStatus.errors.includes(r.league.name)) poolStatus.errors.push(r.league.name); return; }
-        if (r.source === 'offline') poolStatus.offline = true;
-        r.events.forEach(e => { const day = e.kickoff ? TB.isoDate(new Date(e.kickoff)) : null; if (!seen.has(e.eventId) && dates.includes(day)) { seen.add(e.eventId); list.push(e); } });
-      });
+      // Quattro richieste alla volta, per non farsi limitare da ESPN.
+      async function load(leagues) {
+        const queue = leagues.flatMap(league => dates.map(d => ({ league, d })));
+        const worker = async () => {
+          for (let job = queue.shift(); job; job = queue.shift()) {
+            const { league, d } = job;
+            try {
+              const r = await TB.fetchLeague(league.code, TB.compact(d), fresh);
+              if (r.source === 'offline' && !league.reserve) status.offline = true;
+              r.events.forEach(e => { const day = e.kickoff ? TB.isoDate(new Date(e.kickoff)) : null; if (!seen.has(e.eventId) && dates.includes(day)) { seen.add(e.eventId); list.push(e); } });
+            } catch { if (!league.reserve && !status.errors.includes(league.name)) status.errors.push(league.name); }
+          }
+        };
+        await Promise.all(Array.from({ length: 4 }, worker));
+      }
+      // Oltre ai campionati principali servono sempre quelli delle partite gia' scelte.
+      const inUse = TB.RESERVE_LEAGUES.filter(l => round.fixtures.some(f => f.leagueCode === l.code));
+      await load(TB.LEAGUES.concat(inUse));
+      // Campionati di riserva, un livello alla volta, finche' ci sono 14 partite piu' qualche ricambio.
+      const online = status.errors.length < TB.LEAGUES.length;
+      for (const level of [1, 2, 3]) {
+        if (status !== poolStatus || !online || locked() || round.date < TB.isoDate(new Date()) || list.filter(playable).length >= 14 + SPARE) break;
+        await load(TB.RESERVE_LEAGUES.filter(l => l.reserve === level && !inUse.includes(l)));
+      }
+      if (status !== poolStatus) return; // nel frattempo e' partito un altro caricamento
       list.sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)) || a.league.localeCompare(b.league));
       pool = list;
       poolStatus.loading = false;
@@ -187,6 +204,8 @@
       let changed = false;
       round.fixtures.forEach(f => { const e = f.eventId && pool.find(x => x.eventId === f.eventId); if (e) { if (e.kickoff !== f.kickoff) { f.kickoff = e.kickoff; changed = true; } const pp = e.state === 'postponed'; if (pp !== !!f.postponed) { f.postponed = pp; changed = true; } } });
       if (!round.fixtures.length && !locked()) { proposeFixtures(); changed = true; }
+      // Proposta automatica rimasta corta: la completo senza toccare le partite gia' scelte.
+      else if (round.autoProposal && round.fixtures.length < 14 && !locked()) { const before = round.fixtures.length; completeFixtures(); changed = changed || round.fixtures.length > before; }
       if (changed) persist();
       fillLeagueFilter();
       renderAll();
@@ -209,29 +228,45 @@
       return out;
     }
 
+    const playable = e => e.state === 'scheduled' && (!e.kickoff || new Date(e.kickoff).getTime() > Date.now() + 15 * 60000);
+    const reserveLevel = e => TB.LEAGUE_BY_CODE[e.leagueCode]?.reserve || 0;
+    const big = e => Math.pow(1 + popularity(e), 2) * (TB.LEAGUE_BY_CODE[e.leagueCode]?.weight || 1);
+    const small = e => 1 / (1 + popularity(e));
+
     function proposeFixtures() {
-      const now = Date.now();
-      const usable = pool.filter(e => e.state === 'scheduled' && (!e.kickoff || new Date(e.kickoff).getTime() > now + 15 * 60000));
-      const sundayBoost = e => (e.kickoff && TB.isoDate(new Date(e.kickoff)) === round.date ? 1.7 : 1);
-      const big = e => Math.pow(1 + popularity(e), 2) * (TB.LEAGUE_BY_CODE[e.leagueCode]?.weight || 1) * sundayBoost(e);
+      const manual = round.fixtures.filter(f => f.manual).slice(0, 14), target = 14 - manual.length;
+      const usable = pool.filter(e => playable(e) && !reserveLevel(e) && !manual.some(f => sameMatch(f, e)));
       const chosen = [];
       const byLeague = code => usable.filter(e => e.leagueCode === code);
-      take(byLeague('ita.1'), 7, big, chosen);
-      take(byLeague('ita.2'), 9 - chosen.length, big, chosen);
-      take(usable.filter(e => TB.LEAGUE_BY_CODE[e.leagueCode]?.core), Math.min(3, 14 - chosen.length), big, chosen);
-      take(usable.filter(e => TB.LEAGUE_BY_CODE[e.leagueCode]?.niche), Math.min(2, 14 - chosen.length), e => 1 / (1 + popularity(e)) * sundayBoost(e), chosen);
-      const counts = {};
-      chosen.forEach(e => { counts[e.leagueCode] = (counts[e.leagueCode] || 0) + 1; });
-      while (chosen.length < 14) {
-        const foreign = usable.filter(e => !chosen.includes(e) && !TB.LEAGUE_BY_CODE[e.leagueCode]?.italian && (counts[e.leagueCode] || 0) < 3);
-        const any = usable.filter(e => !chosen.includes(e));
-        const pick = weightedPick(foreign.length ? foreign : any, big);
-        if (!pick) break;
-        chosen.push(pick); counts[pick.leagueCode] = (counts[pick.leagueCode] || 0) + 1;
-      }
-      const manual = round.fixtures.filter(f => f.manual).slice(0, 14 - Math.min(14, chosen.length));
-      round.fixtures = chosen.map(fromEvent).concat(manual).slice(0, 14).sort(byKickoff);
+      const room = n => Math.max(0, Math.min(n, target - chosen.length));
+      take(byLeague('ita.1'), room(7), big, chosen);
+      take(byLeague('ita.2'), room(9 - chosen.length), big, chosen);
+      take(usable.filter(e => TB.LEAGUE_BY_CODE[e.leagueCode]?.core), room(3), big, chosen);
+      take(usable.filter(e => TB.LEAGUE_BY_CODE[e.leagueCode]?.niche), room(2), small, chosen);
+      round.fixtures = manual.concat(chosen.map(fromEvent));
+      completeFixtures();
       round.autoProposal = true;
+    }
+
+    // Arriva a 14: prima i campionati principali, poi quelli di riserva in ordine di priorita'.
+    function completeFixtures() {
+      const free = pool.filter(e => playable(e) && !round.fixtures.some(f => sameMatch(f, e)));
+      const add = e => { round.fixtures.push(fromEvent(e)); free.splice(free.indexOf(e), 1); };
+      const count = code => round.fixtures.filter(f => f.leagueCode === code).length;
+      while (round.fixtures.length < 14) {
+        const main = free.filter(e => !reserveLevel(e));
+        const foreign = main.filter(e => !TB.LEAGUE_BY_CODE[e.leagueCode]?.italian && count(e.leagueCode) < 3);
+        const pick = weightedPick(foreign.length ? foreign : main, big);
+        if (!pick) break;
+        add(pick);
+      }
+      // Tra le riserve, quelle che iniziano prima delle 11 vengono dopo tutte le altre.
+      const rank = e => reserveLevel(e) + (e.kickoff && new Date(e.kickoff).getHours() < 11 ? 10 : 0);
+      while (round.fixtures.length < 14 && free.length) {
+        const best = Math.min(...free.map(rank));
+        add(weightedPick(free.filter(e => rank(e) === best), big));
+      }
+      round.fixtures.sort(byKickoff);
     }
     const byKickoff = (a, b) => String(a.kickoff || '9').localeCompare(String(b.kickoff || '9')) || a.league.localeCompare(b.league);
 
@@ -246,6 +281,8 @@
       if (poolStatus.loading) out.push(`<div class="notice"><i></i><span><span class="spinner"></span> Carico le partite reali di ${esc(TB.shortDate(TB.addDays(round.date, -1)))} e ${esc(TB.shortDate(round.date))}…</span></div>`);
       else if (poolStatus.errors.length === TB.LEAGUES.length) out.push(`<div class="notice error"><i></i><span><strong>Non riesco a scaricare le partite.</strong> Controlla che il PC sia collegato a Internet e premi <button class="link-btn" type="button" data-retry>Riprova</button>. Intanto puoi inserire le partite a mano.</span></div>`);
       else if (poolStatus.offline) out.push(`<div class="notice warn"><i></i><span>Internet non raggiungibile: uso l'ultimo elenco partite salvato. <button class="link-btn" type="button" data-retry>Riprova</button></span></div>`);
+      const missing = 14 - round.fixtures.length;
+      if (!poolStatus.loading && poolStatus.date === round.date && poolStatus.errors.length < TB.LEAGUES.length && !locked() && missing > 0 && round.date >= TB.isoDate(new Date()) && !pool.some(e => playable(e) && !round.fixtures.some(f => sameMatch(f, e)))) out.push(`<div class="notice warn"><i></i><span><strong>Per questa domenica le partite non bastano:</strong> ${missing === 1 ? 'ne manca una' : 'ne mancano ' + missing}, anche contando i campionati di riserva. Aggiungile a mano qui sotto o scegli un'altra data.</span></div>`);
       const postponed = round.fixtures.filter(f => f.postponed);
       if (postponed.length) out.push(`<div class="notice error"><i></i><span><strong>${postponed.length === 1 ? 'Una partita è stata rinviata' : postponed.length + ' partite sono state rinviate'}:</strong> ${postponed.map(f => esc(f.home + ' – ' + f.away)).join(', ')}. ${locked() ? 'Non darà punti a nessuno.' : 'Sostituiscila prima di stampare.'}</span></div>`);
       $('#notices').innerHTML = out.join('');
@@ -281,7 +318,7 @@
     function fillLeagueFilter() {
       const select = $('#leagueFilter'), current = select.value;
       const leagues = [...new Set(pool.map(e => e.league))];
-      select.innerHTML = '<option value="">Tutti i campionati</option>' + TB.LEAGUES.filter(l => leagues.includes(l.name)).map(l => `<option>${esc(l.name)}</option>`).join('');
+      select.innerHTML = '<option value="">Tutti i campionati</option>' + TB.ALL_LEAGUES.filter(l => leagues.includes(l.name)).map(l => `<option>${esc(l.name)}</option>`).join('');
       select.value = leagues.includes(current) ? current : '';
     }
 
