@@ -187,7 +187,7 @@
     return TEAM_ALIASES[name] || name;
   }
 
-  // Sigla di 3 lettere per la stampa (es. JUV, INT). Se manca, la ricavo dal nome.
+  // Sigla di 3 lettere (es. JUV, INT). Se manca, la ricavo dal nome.
   const PREFIXES = /^(FC|AC|AS|SS|SSC|US|ACF|AFC|CF|SC|SV|VFB|VFL|TSG|RC|RCD|CD|UD|SD|OGC|SL|SK|FK)\s+/i;
   function makeCode(name) {
     const clean = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(PREFIXES, '').replace(/[^A-Za-z0-9 ]/g, '').trim();
@@ -196,7 +196,6 @@
     return (base || 'XXX').slice(0, 3).toUpperCase().padEnd(3, 'X');
   }
   const cleanCode = code => { const c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3); return c.length >= 2 ? c : ''; };
-  const teamCode = (fixture, side) => cleanCode(fixture[side + 'Code']) || makeCode(fixture[side]);
 
   function parseScoreboard(json, code) {
     const league = LEAGUE_BY_CODE[code];
@@ -428,7 +427,7 @@
     LEAGUES, LEAGUE_BY_CODE, TEAM_WEIGHT, COUNTRIES, countryForTeam, esc, pad, $, $$,
     isoDate, parseIso, nextSunday, addDays, compact, longDate, shortDate, capital, kickoffLabel,
     get session() { return session; }, get version() { return version; }, phoneCode, loadSession, loadState, saveState, createSaver, emptyState, normalizeState, firstRoundNumber, ConflictError,
-    fetchLeague, parseScoreboard, makeCode, cleanCode, teamCode, outcome, validScore, ticketScore, totals, rankPositions,
+    fetchLeague, parseScoreboard, makeCode, cleanCode, outcome, validScore, ticketScore, totals, rankPositions,
     openModal, closeModal, confirmModal, toast, connectSync, qrSvg, ticketCode, readTicketCode,
     ticketSheetLayout, ticketSheetStyle, ticketGridPosition, ticketHtml
   };

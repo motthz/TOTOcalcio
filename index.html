@@ -20,7 +20,7 @@
     .ordinal{color:var(--subtle);font:12px var(--mono)}
     .league{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--subtle)}
     .teams{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.teams .dash{color:var(--subtle);font-weight:400;padding:0 6px}
-    .kickoff{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.codes{border:1px dashed var(--line-strong);background:transparent;color:var(--subtle);font:11px var(--mono);letter-spacing:.06em;padding:1px 5px;cursor:pointer}.codes:hover{color:var(--accent);border-color:var(--accent)}
+    .kickoff{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
     .icon-btn{width:34px;height:34px;border:1px solid var(--line-strong);background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;border-radius:2px}
     .icon-btn:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}.icon-btn:disabled{opacity:.3;cursor:not-allowed}
     .icon-btn.add{color:var(--accent)}
@@ -102,7 +102,7 @@
       </section>
 
       <section class="panel" aria-labelledby="printTitle">
-        <div class="print-head"><h2 id="printTitle">Copie e stampa</h2><p>Una schedina per ogni giocatore, solo con il suo numero e un codice QR che il telefono legge dalla foto. Le squadre sono stampate con la sigla di 3 lettere: tocca una sigla per cambiarla. Scegli l’orientamento del foglio: le schedine mantengono le proporzioni e si ridimensionano per sfruttare al meglio lo spazio.</p></div>
+        <div class="print-head"><h2 id="printTitle">Copie e stampa</h2><p>Una schedina per ogni giocatore, solo con il suo numero e un codice QR che il telefono legge dalla foto. Scegli l’orientamento del foglio: le schedine mantengono le proporzioni e si ridimensionano per sfruttare al meglio lo spazio.</p></div>
         <div class="controls">
           <div class="field"><span class="label">Schedine da stampare</span><div class="copies" id="copyCount">0</div><a class="copies-link" href="giocatori.html">una per ogni giocatore · gestisci</a></div>
           <div class="field"><label for="perPage">Schedine per foglio</label><select class="select" id="perPage"><option value="1">1 per foglio</option><option value="2" selected>2 per foglio</option><option value="4">4 per foglio</option><option value="8">8 per foglio</option></select></div>
@@ -262,13 +262,12 @@
     }
 
     function matchRow(f, index, removable) {
-      return `<div class="match"><div class="ordinal">${pad(index + 1, 2)}</div><div style="min-width:0"><div class="league">${esc(f.league)}${f.manual ? ' · a mano' : ''}${f.postponed ? ' · <span style="color:var(--red)">rinviata</span>' : ''}</div><div class="teams">${esc(f.home)}<span class="dash">—</span>${esc(f.away)}</div></div><div class="kickoff"><button class="codes" type="button" data-codes="${index}" title="Sigle stampate sulla schedina: tocca per modificarle">${esc(TB.teamCode(f, 'home'))}–${esc(TB.teamCode(f, 'away'))}</button>${esc(TB.kickoffLabel(f, round.date))}</div><button class="icon-btn" type="button" data-remove="${index}" ${removable ? '' : 'disabled'} title="Togli dalla schedina" aria-label="Togli ${esc(f.home)} – ${esc(f.away)}">×</button></div>`;
+      return `<div class="match"><div class="ordinal">${pad(index + 1, 2)}</div><div style="min-width:0"><div class="league">${esc(f.league)}${f.manual ? ' · a mano' : ''}${f.postponed ? ' · <span style="color:var(--red)">rinviata</span>' : ''}</div><div class="teams">${esc(f.home)}<span class="dash">—</span>${esc(f.away)}</div></div><div class="kickoff">${esc(TB.kickoffLabel(f, round.date))}</div><button class="icon-btn" type="button" data-remove="${index}" ${removable ? '' : 'disabled'} title="Togli dalla schedina" aria-label="Togli ${esc(f.home)} – ${esc(f.away)}">×</button></div>`;
     }
 
     function renderSelected() {
       const n = round.fixtures.length, lock = locked();
       $('#matchList').innerHTML = n ? round.fixtures.map((f, i) => matchRow(f, i, !lock)).join('') : `<div class="empty" style="border-top:0"><strong>${poolStatus.loading ? 'Carico le partite…' : 'Nessuna partita scelta'}</strong><p>${poolStatus.loading ? 'Un attimo: sto scaricando il calendario reale.' : 'Premi “Proponi 14 partite” oppure aggiungile dall’elenco qui sotto.'}</p></div>`;
-      $$('[data-codes]').forEach(b => b.addEventListener('click', () => editCodes(Number(b.dataset.codes))));
       $$('[data-remove]').forEach(b => b.addEventListener('click', () => { round.fixtures.splice(Number(b.dataset.remove), 1); round.autoProposal = false; persist(); renderAll(); }));
       $('#selectionCount').textContent = `${n} / 14`;
       const msg = $('#selectionMessage');
@@ -305,16 +304,6 @@
         persist(); renderAll(); TB.toast(`${e.home} – ${e.away} aggiunta`);
       }));
       $('#manualForm').querySelectorAll('input,button').forEach(el => { el.disabled = lock; });
-    }
-
-    function editCodes(i) {
-      const f = round.fixtures[i]; if (!f) return;
-      const el = TB.openModal(`<h2 id="modalTitle">Sigle sulla schedina</h2><p class="modal-text">${esc(f.home)} – ${esc(f.away)}. Sulla schedina stampata compaiono solo le sigle di 3 lettere.</p><div class="manual-grid" style="margin-top:12px"><div class="field"><label for="codeHome">${esc(f.home)}</label><input class="input" id="codeHome" maxlength="3" value="${esc(TB.teamCode(f, 'home'))}" style="text-transform:uppercase" autofocus></div><div class="field"><label for="codeAway">${esc(f.away)}</label><input class="input" id="codeAway" maxlength="3" value="${esc(TB.teamCode(f, 'away'))}" style="text-transform:uppercase"></div></div><div class="form-msg" id="codeMsg"></div><div class="modal-actions"><button class="btn btn-primary" type="button" data-save>Salva sigle</button><button class="btn btn-ghost" type="button" data-close>Annulla</button></div>`);
-      el.querySelector('[data-save]').addEventListener('click', () => {
-        const h = TB.cleanCode(el.querySelector('#codeHome').value), a = TB.cleanCode(el.querySelector('#codeAway').value);
-        if (!h || !a) { el.querySelector('#codeMsg').textContent = 'Scrivi 2 o 3 lettere per ogni squadra.'; el.querySelector('#codeMsg').className = 'form-msg error'; return; }
-        f.homeCode = h; f.awayCode = a; persist(); TB.closeModal(); renderAll(); TB.toast('Sigle aggiornate');
-      });
     }
 
     /* ---------- Stampa ---------- */
