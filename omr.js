@@ -41,7 +41,7 @@
       const layout = {
         perPage, orientation, scale: sheet.scale, legacy: fixedScale === 1, w: o.width / MM, h: o.height / MM, qrBox: q, qrModules: modules,
         marks, // [alto sx, alto dx, basso sx, basso dx]
-        rows: [...t.querySelectorAll('.t-row')].map(row => ({ boxes: [...row.querySelectorAll('.t-b')].map(rect), score: rect(row.querySelector('.t-s')) }))
+        rows: [...t.querySelectorAll('.t-row')].map(row => ({ boxes: [...row.querySelectorAll('.t-b')].map(rect), score: rect(row.querySelector('.t-s')), parts: scoreParts(row.querySelector('.t-s'), rect) }))
       };
       // rapporti usati per riconoscere i marcatori nella foto
       layout.span = marks[3].x - marks[2].x;           // da rettangolo a rettangolo
@@ -50,6 +50,17 @@
       layouts.set(key, layout);
       return layout;
     } finally { host.remove(); }
+  }
+
+  // Dove stanno nella riga la stella e i due "__" del risultato bonus.
+  function scoreParts(el, rect) {
+    const tn = el && [...el.childNodes].find(n => n.nodeType === 3 && n.data.includes('__'));
+    if (!tn) return null;
+    const range = (a, b) => { const r = document.createRange(); r.setStart(tn, a); r.setEnd(tn, b); return rect(r); };
+    const i1 = tn.data.indexOf('__'), i2 = tn.data.indexOf('__', i1 + 2), ic = tn.data.indexOf(':');
+    if (i1 < 0 || i2 < 0 || ic < 0) return null;
+    const star = el.querySelector('span');
+    return { star: star ? rect(star) : null, home: range(i1, i1 + 2), colon: range(ic, ic + 1), away: range(i2, i2 + 2) };
   }
 
   /* ---------- Immagine ---------- */
@@ -98,25 +109,37 @@
     return p => { const z = h[6] * p.x + h[7] * p.y + 1; return { x: (h[0] * p.x + h[1] * p.y + h[2]) / z, y: (h[3] * p.x + h[4] * p.y + h[5]) / z }; };
   }
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  // Vicino a un punto la prospettiva e' quasi lineare: x' = X + a*dx + c*dy, y' = Y + b*dx + d*dy (dx, dy in mm).
+  function local(H, p) { const C = H(p), X = H({ x: p.x + 1, y: p.y }), Y = H({ x: p.x, y: p.y + 1 }); return { x: p.x, y: p.y, X: C.x, Y: C.y, a: X.x - C.x, b: X.y - C.y, c: Y.x - C.x, d: Y.y - C.y }; }
 
   /* ---------- 1. Marcatori: macchie nere piene, quadrate o 2:1 ---------- */
+  // Buffer riutilizzati tra una foto e l'altra (meno lavoro per il telefono che libera memoria).
+  let bufs = null;
+  function buffers(n, m) {
+    if (!bufs || bufs.n < n || bufs.m < m) bufs = { n, m, sum: new Uint32Array(m), dark: new Uint8Array(n), stack: new Int32Array(n) };
+    return bufs;
+  }
   function findBlobs(im) {
-    const { w, h, g } = im;
+    const { w, h, g } = im, W1 = w + 1;
+    const B = buffers(w * h, W1 * (h + 1)), sum = B.sum, dark = B.dark;
     // soglia locale: piu' scuro della media della zona (ombre e luce non uniforme)
     const R = Math.max(8, Math.round(Math.max(w, h) / 50));
-    const sum = new Float64Array((w + 1) * (h + 1));
-    for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += g[y * w + x]; sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row; } }
-    const dark = new Uint8Array(w * h);
+    sum.fill(0, 0, W1);
+    for (let y = 0; y < h; y++) { let row = 0; const o = (y + 1) * W1, p = y * W1; sum[o] = 0; for (let x = 0; x < w; x++) { row += g[y * w + x]; sum[o + x + 1] = sum[p + x + 1] + row; } }
+    const xlo = new Int32Array(w), xhi = new Int32Array(w);
+    for (let x = 0; x < w; x++) { xlo[x] = Math.max(0, x - R); xhi[x] = Math.min(w, x + R + 1); }
     for (let y = 0; y < h; y++) {
-      const y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1);
+      const y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1), r0 = y0 * W1, r1 = y1 * W1, dy = y1 - y0, row = y * w;
       for (let x = 0; x < w; x++) {
-        const x0 = Math.max(0, x - R), x1 = Math.min(w, x + R + 1);
-        const mean = (sum[y1 * (w + 1) + x1] - sum[y0 * (w + 1) + x1] - sum[y1 * (w + 1) + x0] + sum[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0));
-        const v = g[y * w + x];
-        if (v < mean * 0.62 && v < 150) dark[y * w + x] = 1;
+        const v = g[row + x];
+        if (v >= 150) { dark[row + x] = 0; continue; }
+        const x0 = xlo[x], x1 = xhi[x];
+        const total = sum[r1 + x1] - sum[r0 + x1] - sum[r1 + x0] + sum[r0 + x0];
+        // v < media * 0.62, senza divisioni
+        dark[row + x] = v * (x1 - x0) * dy < total * 0.62 ? 1 : 0;
       }
     }
-    const blobs = [], stack = new Int32Array(w * h), maxArea = (w * h) / 300;
+    const blobs = [], stack = B.stack, maxArea = (w * h) / 300;
     for (let s = 0; s < w * h; s++) {
       if (dark[s] !== 1) continue;
       let top = 0, area = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, minx = w, maxx = 0, miny = h, maxy = 0;
@@ -191,9 +214,14 @@
   }
 
   /* ---------- 2. QR raddrizzato ---------- */
-  // Pezzo della foto originale (a piena risoluzione) attorno al QR: i moduli del codice sono minuscoli.
+  // Pezzo della foto originale (a piena risoluzione) attorno a una zona in mm: per i dettagli minuti
+  // (moduli del QR, cifre del bonus) la foto ridotta non basta.
   function qrPatch(im, H, L, pad) {
-    const q = L.qrBox, pts = [[q.x - pad, q.y - pad], [q.x + q.w + pad, q.y - pad], [q.x + q.w + pad, q.y + q.h + pad], [q.x - pad, q.y + q.h + pad]].map(([x, y]) => H({ x, y }));
+    const q = L.qrBox;
+    return fullRes(im, H, { x: q.x - pad, y: q.y - pad, w: q.w + 2 * pad, h: q.h + 2 * pad }, false);
+  }
+  function fullRes(im, H, z, color) {
+    const pts = [[z.x, z.y], [z.x + z.w, z.y], [z.x + z.w, z.y + z.h], [z.x, z.y + z.h]].map(([x, y]) => H({ x, y }));
     if (!im.src || im.scale >= 1) return { im, H };
     const xs = pts.map(p => p.x / im.scale), ys = pts.map(p => p.y / im.scale);
     const W0 = im.src.naturalWidth || im.src.width, H0 = im.src.naturalHeight || im.src.height;
@@ -203,15 +231,19 @@
     const c = document.createElement('canvas'); c.width = x1 - x0; c.height = y1 - y0;
     const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(im.src, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
     const d = ctx.getImageData(0, 0, c.width, c.height).data, g = new Uint8ClampedArray(c.width * c.height);
-    for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
-    return { im: { w: c.width, h: c.height, g }, H: p => { const r = H(p); return { x: r.x / im.scale - x0, y: r.y / im.scale - y0 }; } };
+    const chroma = color ? new Uint8ClampedArray(g.length) : null;
+    for (let i = 0, j = 0; j < g.length; i += 4, j++) {
+      g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+      if (chroma) chroma[j] = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+    }
+    return { im: { w: c.width, h: c.height, g, chroma }, H: p => { const r = H(p); return { x: r.x / im.scale - x0, y: r.y / im.scale - y0 }; } };
   }
   function readQr(im0, H0, L) {
     if (!window.jsQR) return null;
     const q = L.qrBox, pad = q.w * 0.15;
     const sources = [qrPatch(im0, H0, L, pad)];
     if (sources[0].im !== im0) sources.push({ im: im0, H: H0 });
-    for (const { im, H } of sources) for (const px of [6, 4, 9]) {
+    for (const { im, H } of sources) for (const px of [4, 6, 9]) {
       const n = Math.round(L.qrModules * px * 1.3), out = new Uint8ClampedArray(n * n * 4), mmPer = (q.w + 2 * pad) / n;
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
         const p = H({ x: q.x - pad + (x + 0.5) * mmPer, y: q.y - pad + (y + 0.5) * mmPer });
@@ -237,69 +269,82 @@
     return vals.length ? vals[Math.floor(vals.length * 0.8)] : 255;
   }
   // Quanto e' scuro il bordo stampato delle tre caselle spostate di (dx, dy) mm, rispetto all'interno.
-  function borderFit(im, H, boxes, dx, dy) {
-    let edge = 0, inner = 0, n = 0;
-    for (const b0 of boxes) {
-      const b = { x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h }, e = 0.12;
-      for (let i = 0; i < 6; i++) {
-        const t = (i + 0.5) / 6;
-        for (const [p, q] of [
-          [{ x: b.x + b.w * t, y: b.y + e }, { x: b.x + b.w * t, y: b.y + b.h * 0.22 }],
-          [{ x: b.x + b.w * t, y: b.y + b.h - e }, { x: b.x + b.w * t, y: b.y + b.h * 0.78 }],
-          [{ x: b.x + e, y: b.y + b.h * t }, { x: b.x + b.w * 0.22, y: b.y + b.h * t }],
-          [{ x: b.x + b.w - e, y: b.y + b.h * t }, { x: b.x + b.w * 0.78, y: b.y + b.h * t }]]) {
-          const P = H(p), Q = H(q), vp = sample(im.g, im, P.x, P.y), vq = sample(im.g, im, Q.x, Q.y);
-          if (vp < 0 || vq < 0) continue;
-          edge += vp; inner += vq; n++;
-        }
+  // I punti da controllare si portano nella foto una volta sola; uno spostamento di un millimetro o
+  // poco piu' e' quasi uno spostamento rigido, quindi basta sommarlo (molto piu' veloce).
+  function rowProbe(im, H, boxes) {
+    const ex = [], ey = [], ix = [], iy = [], e = 0.12;
+    for (const b of boxes) for (let i = 0; i < 6; i++) {
+      const t = (i + 0.5) / 6;
+      for (const [p, q] of [
+        [{ x: b.x + b.w * t, y: b.y + e }, { x: b.x + b.w * t, y: b.y + b.h * 0.22 }],
+        [{ x: b.x + b.w * t, y: b.y + b.h - e }, { x: b.x + b.w * t, y: b.y + b.h * 0.78 }],
+        [{ x: b.x + e, y: b.y + b.h * t }, { x: b.x + b.w * 0.22, y: b.y + b.h * t }],
+        [{ x: b.x + b.w - e, y: b.y + b.h * t }, { x: b.x + b.w * 0.78, y: b.y + b.h * t }]]) {
+        const P = H(p), Q = H(q); ex.push(P.x); ey.push(P.y); ix.push(Q.x); iy.push(Q.y);
       }
     }
-    return n && inner > 0 ? (inner - edge) / inner : 0;
+    const c = { x: boxes[1].x + boxes[1].w / 2, y: boxes[1].y + boxes[1].h / 2 }, C = H(c), X = H({ x: c.x + 1, y: c.y }), Y = H({ x: c.x, y: c.y + 1 });
+    return { ex: Float32Array.from(ex), ey: Float32Array.from(ey), ix: Float32Array.from(ix), iy: Float32Array.from(iy), j: [X.x - C.x, X.y - C.y, Y.x - C.x, Y.y - C.y] };
+  }
+  function probeFit(im, pr, dx, dy) {
+    const ox = pr.j[0] * dx + pr.j[2] * dy, oy = pr.j[1] * dx + pr.j[3] * dy, g = im.g, W = im.w, mx = im.w - 1.001, my = im.h - 1.001;
+    let edge = 0, inner = 0;
+    for (let k = 0; k < pr.ex.length; k++) {
+      const a = pr.ex[k] + ox, b = pr.ey[k] + oy, c = pr.ix[k] + ox, d = pr.iy[k] + oy;
+      if (a < 0 || b < 0 || c < 0 || d < 0 || a > mx || b > my || c > mx || d > my) continue;
+      let x0 = a | 0, y0 = b | 0, fx = a - x0, fy = b - y0, i = y0 * W + x0;
+      edge += (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + W] * (1 - fx) + g[i + W + 1] * fx) * fy;
+      x0 = c | 0; y0 = d | 0; fx = c - x0; fy = d - y0; i = y0 * W + x0;
+      inner += (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + W] * (1 - fx) + g[i + W + 1] * fx) * fy;
+    }
+    return inner > 0 ? (inner - edge) / inner : 0;
+  }
+  function bestShift(im, pr, c0, reach) {
+    let best = { dx: c0.dx, dy: c0.dy, v: -Infinity };
+    for (let dx = -reach; dx <= reach + 1e-9; dx += 0.3) for (let dy = -reach; dy <= reach + 1e-9; dy += 0.3) {
+      const v = probeFit(im, pr, c0.dx + dx, c0.dy + dy);
+      if (v > best.v) best = { dx: c0.dx + dx, dy: c0.dy + dy, v };
+    }
+    const c1 = { dx: best.dx, dy: best.dy };
+    for (let dx = -0.2; dx <= 0.2 + 1e-9; dx += 0.1) for (let dy = -0.2; dy <= 0.2 + 1e-9; dy += 0.1) {
+      const v = probeFit(im, pr, c1.dx + dx, c1.dy + dy);
+      if (v > best.v) best = { dx: c1.dx + dx, dy: c1.dy + dy, v };
+    }
+    return best;
   }
   // Quanto bene combacia un formato: bordi di tre righe (prima, centrale, ultima), ognuna nel suo punto migliore.
   function layoutFit(im, H, L) {
     const n = L.rows.length, reach = Math.max(0.9, L.rows[0].boxes[0].w * 0.35);
     let tot = 0;
     for (const ri of [0, n >> 1, n - 1]) {
+      const pr = rowProbe(im, H, L.rows[ri].boxes);
       let best = -1;
-      for (let dx = -reach; dx <= reach + 1e-9; dx += 0.3) for (let dy = -reach; dy <= reach + 1e-9; dy += 0.3) best = Math.max(best, borderFit(im, H, L.rows[ri].boxes, dx, dy));
+      for (let dx = -reach; dx <= reach + 1e-9; dx += 0.3) for (let dy = -reach; dy <= reach + 1e-9; dy += 0.3) best = Math.max(best, probeFit(im, pr, dx, dy));
       tot += best;
     }
     return tot / 3;
   }
   function alignRows(im, H, L) {
     let prev = { dx: 0, dy: 0 };
-    const out = [];
-    const reach = Math.max(0.9, L.rows[0].boxes[0].w * 0.35);
-    // si parte dal centro verso i bordi, usando lo spostamento della riga vicina come punto di partenza
-    const order = L.rows.map((_, i) => i);
-    for (const ri of order) {
-      const boxes = L.rows[ri].boxes;
-      let best = { dx: prev.dx, dy: prev.dy, v: -Infinity };
-      const c0 = { ...prev };
-      for (let dx = -reach; dx <= reach + 1e-9; dx += 0.3) for (let dy = -reach; dy <= reach + 1e-9; dy += 0.3) {
-        const v = borderFit(im, H, boxes, c0.dx + dx, c0.dy + dy);
-        if (v > best.v) best = { dx: c0.dx + dx, dy: c0.dy + dy, v };
-      }
-      const c1 = { dx: best.dx, dy: best.dy };
-      for (let dx = -0.2; dx <= 0.2 + 1e-9; dx += 0.1) for (let dy = -0.2; dy <= 0.2 + 1e-9; dy += 0.1) {
-        const v = borderFit(im, H, boxes, c1.dx + dx, c1.dy + dy);
-        if (v > best.v) best = { dx: c1.dx + dx, dy: c1.dy + dy, v };
-      }
+    const out = [], reach = Math.max(0.9, L.rows[0].boxes[0].w * 0.35);
+    // ogni riga parte dallo spostamento di quella sopra
+    L.rows.forEach((row, ri) => {
+      const best = bestShift(im, rowProbe(im, H, row.boxes), prev, reach);
       out[ri] = best; prev = { dx: best.dx * 0.7, dy: best.dy * 0.7 };
-    }
+    });
     return out;
   }
 
   /* ---------- 4. Penna nelle caselle ---------- */
   // Per ogni casella: quota di punti colorati (penna) e quota di punti scuri.
   function boxInk(im, H, b, paper, inset, nx = 18, ny = 18, darkK = 0.62) {
-    const ix = b.w * inset, iy = b.h * inset;
+    const ix = b.w * inset, iy = b.h * inset, M = local(H, { x: b.x + b.w / 2, y: b.y + b.h / 2 });
     let col = 0, drk = 0, tot = 0, sum = 0;
     for (let a = 0; a < nx; a++) for (let c = 0; c < ny; c++) {
-      const p = H({ x: b.x + ix + (b.w - 2 * ix) * (a + 0.5) / nx, y: b.y + iy + (b.h - 2 * iy) * (c + 0.5) / ny });
-      const v = sample(im.g, im, p.x, p.y); if (v < 0) continue;
-      const ch = sample(im.chroma, im, p.x, p.y);
+      const dx = b.x + ix + (b.w - 2 * ix) * (a + 0.5) / nx - M.x, dy = b.y + iy + (b.h - 2 * iy) * (c + 0.5) / ny - M.y;
+      const px = M.X + M.a * dx + M.c * dy, py = M.Y + M.b * dx + M.d * dy;
+      const v = sample(im.g, im, px, py); if (v < 0) continue;
+      const ch = sample(im.chroma, im, px, py);
       tot++; sum += v;
       if (ch > 30 && v < paper * 0.95) col++;
       if (v < paper * darkK) drk++;
@@ -317,11 +362,9 @@
       const sh = shifts[ri], mv = r => ({ x: r.x + sh.dx, y: r.y + sh.dy, w: r.w, h: r.h });
       const boxes = row.boxes.map(mv), paper = paperLevel(im, H, { x: boxes[0].x, y: boxes[0].y, w: boxes[2].x + boxes[2].w - boxes[0].x, h: boxes[0].h });
       const ink = boxes.map(b => boxInk(im, H, b, paper, 0.16));
-      const s = mv(row.score), up = ri === 0 ? 0 : 0.35; // sopra la prima riga c'e' la linea nera dell'intestazione
-      const sc = boxInk(im, H, { x: s.x + s.w * 0.42, y: s.y - s.h * up, w: s.w * 0.58, h: s.h * (0.65 + up) }, paper, 0.02, 48, 20, 0.78);
-      return { ink, score: sc, fit: sh.v, shift: sh, paper };
+      return { ink, fit: sh.v, shift: sh, paper, mv };
     });
-    if (rows.some(r => r.ink.some(x => !x) || !r.score)) return null;
+    if (rows.some(r => r.ink.some(x => !x))) return null;
     // valore "vuoto" di ogni colonna: le lettere stampate sono uguali in tutte le righe
     const base = [0, 1, 2].map(j => ({ dark: low(rows.map(r => r.ink[j].dark)), mean: high(rows.map(r => r.ink[j].mean)) }));
     const anyColor = rows.some(r => r.ink.some(x => x.col > 0.05));
@@ -335,11 +378,226 @@
       if (first[0] < 0.06) return first[0] > second[0] * 3 ? { pick: SIGNS[first[1]], why: 'debole', v } : { pick: null, why: 'incerta', v };
       return { pick: SIGNS[first[1]], why: 'ok', v };
     });
-    // Bonus: la riga con molta piu' scrittura delle altre accanto alla stella.
-    const sv = rows.map(r => r.score.col * (anyColor ? 1 : 0) + r.score.dark);
-    const sb = median(sv), ranked = sv.map((v, i) => [v - sb, i]).sort((a, b) => b[0] - a[0]);
-    const bonus = ranked[0][0] > 0.03 && ranked[0][0] > Math.max(ranked[1][0], 0.005) * 2.5 ? ranked[0][1] : -1;
-    return { picks, bonus, rows, shifts };
+    // Bonus: la riga con molta piu' scrittura delle altre accanto alla stella, e il risultato scritto.
+    let bonus = -1, score = [null, null], scoreConf = [0, 0];
+    const b = readBonus(im, H, L, shifts);
+    if (b) { bonus = b.row; score = b.score; scoreConf = b.conf; }
+    else {
+      // schedina senza le posizioni dei "__": misura semplice dell'inchiostro accanto alla stella
+      const sv = rows.map((r, ri) => {
+        const s = r.mv(L.rows[ri].score), up = ri === 0 ? 0 : 0.35; // sopra la prima riga c'e' la linea nera dell'intestazione
+        const sc = boxInk(im, H, { x: s.x + s.w * 0.42, y: s.y - s.h * up, w: s.w * 0.58, h: s.h * (0.65 + up) }, r.paper, 0.02, 48, 20, 0.78) || { col: 0, dark: 0 };
+        return sc.col * (anyColor ? 1 : 0) + sc.dark;
+      });
+      const sb = median(sv), ranked = sv.map((v, i) => [v - sb, i]).sort((a, b) => b[0] - a[0]);
+      bonus = ranked[0][0] > 0.03 && ranked[0][0] > Math.max(ranked[1][0], 0.005) * 2.5 ? ranked[0][1] : -1;
+    }
+    return { picks, bonus, score, scoreConf, rows, shifts };
+  }
+
+  /* ---------- 5. Partita bonus e risultato scritto a mano ---------- */
+  // Rete per le cifre (pesi in cifre-rete.js): conv 3x3 x12, pool, conv 3x3 x24, pool, 48, 10.
+  let net = null;
+  function digitNet() {
+    if (net || !window.TBDigitWeights) return net;
+    const w = window.TBDigitWeights, bin = atob(w.data), out = {};
+    let off = 0;
+    for (const [name, n, scale] of w.layers) {
+      const a = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const b = bin.charCodeAt(off + i); a[i] = (b > 127 ? b - 256 : b) * scale; }
+      out[name] = a; off += n;
+    }
+    return (net = out);
+  }
+  function conv(inp, C, S, wt, bias, O) {
+    // ingresso con un bordo di zeri: niente controlli dentro i cicli
+    const P = S + 2, pad = new Float32Array(C * P * P), out = new Float32Array(O * S * S);
+    for (let c = 0; c < C; c++) for (let y = 0; y < S; y++) pad.set(inp.subarray((c * S + y) * S, (c * S + y + 1) * S), (c * P + y + 1) * P + 1);
+    for (let o = 0; o < O; o++) {
+      const acc = new Float32Array(S * S).fill(bias[o]);
+      for (let c = 0; c < C; c++) {
+        const w = (o * C + c) * 9, w0 = wt[w], w1 = wt[w + 1], w2 = wt[w + 2], w3 = wt[w + 3], w4 = wt[w + 4], w5 = wt[w + 5], w6 = wt[w + 6], w7 = wt[w + 7], w8 = wt[w + 8], base = c * P * P;
+        for (let y = 0; y < S; y++) {
+          let r0 = base + y * P, r1 = r0 + P, r2 = r1 + P, a = y * S;
+          for (let x = 0; x < S; x++, r0++, r1++, r2++) {
+            acc[a + x] += pad[r0] * w0 + pad[r0 + 1] * w1 + pad[r0 + 2] * w2 + pad[r1] * w3 + pad[r1 + 1] * w4 + pad[r1 + 2] * w5 + pad[r2] * w6 + pad[r2 + 1] * w7 + pad[r2 + 2] * w8;
+          }
+        }
+      }
+      for (let i = 0; i < S * S; i++) out[o * S * S + i] = acc[i] > 0 ? acc[i] : 0;
+    }
+    return out;
+  }
+  function pool(inp, C, S) {
+    const h = S >> 1, out = new Float32Array(C * h * h);
+    for (let c = 0; c < C; c++) for (let y = 0; y < h; y++) for (let x = 0; x < h; x++) {
+      const i = (c * S + 2 * y) * S + 2 * x;
+      out[(c * h + y) * h + x] = Math.max(inp[i], inp[i + 1], inp[i + S], inp[i + S + 1]);
+    }
+    return out;
+  }
+  function dense(inp, wt, bias, relu) {
+    const O = bias.length, I = inp.length, out = new Float32Array(O);
+    for (let o = 0; o < O; o++) { let v = bias[o]; for (let i = 0; i < I; i++) v += inp[i] * wt[o * I + i]; out[o] = relu && v < 0 ? 0 : v; }
+    return out;
+  }
+  // 28x28 (0..1) -> probabilita' delle cifre 0..9
+  function classify(img) {
+    const n = digitNet(); if (!n) return null;
+    let a = pool(conv(img, 1, 28, n['c1.weight'], n['c1.bias'], 12), 12, 28);
+    a = pool(conv(a, 12, 14, n['c2.weight'], n['c2.bias'], 24), 24, 14);
+    const z = dense(dense(a, n['f1.weight'], n['f1.bias'], true), n['f2.weight'], n['f2.bias'], false);
+    const m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = e.reduce((p, q) => p + q, 0);
+    return e.map(v => v / s);
+  }
+
+  const ZPX = 10; // punti per mm nelle zone del risultato
+  // Le due zone dove si scrivono i gol: sopra ciascun "__", fino a poco piu' di una riga di altezza.
+  function scoreZones(L) {
+    const rows = L.rows, rowH = rows.length > 1 ? (rows[rows.length - 1].score.y - rows[0].score.y) / (rows.length - 1) : 4;
+    const p = rows[0].parts; if (!p) return null;
+    const base = p.home.y + p.home.h, top = base - rowH * 1.15, bottom = base + rowH * 0.12;
+    const left = Math.max(p.star ? p.star.x + p.star.w + 0.1 : p.home.x - 1.2, p.home.x - 1.2), mid = p.colon.x + p.colon.w / 2;
+    const right = Math.min(L.w - 0.5, p.away.x + p.away.w + 1.2);
+    const mk = (x0, x1) => ({ x: x0, y: top, w: x1 - x0, h: bottom - top });
+    // le zone sono relative alla prima riga: per le altre si sposta di quanto si sposta la riga
+    return { rowY: rows.map(r => r.score.y - rows[0].score.y), zones: [mk(left, mid - 0.15), mk(mid + 0.15, right)], rowH };
+  }
+  function sampleZone(src, z, dy, sh) {
+    const W = Math.max(4, Math.round(z.w * ZPX)), Hh = Math.max(4, Math.round(z.h * ZPX));
+    const g = new Float32Array(W * Hh), c = new Float32Array(W * Hh), x0 = z.x + sh.dx, y0 = z.y + dy + sh.dy;
+    const M = local(src.H, { x: x0 + z.w / 2, y: y0 + z.h / 2 });
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+      const ddx = x0 + (x + 0.5) / ZPX - M.x, ddy = y0 + (y + 0.5) / ZPX - M.y;
+      const px = M.X + M.a * ddx + M.c * ddy, py = M.Y + M.b * ddx + M.d * ddy;
+      const v = sample(src.im.g, src.im, px, py);
+      g[y * W + x] = v < 0 ? 255 : v;
+      c[y * W + x] = v < 0 || !src.im.chroma ? 0 : sample(src.im.chroma, src.im, px, py);
+    }
+    return { W, H: Hh, g, c };
+  }
+  // Inchiostro della penna = piu' scuro del "modello" stampato (mediana di tutte le righe), o colorato.
+  function zoneInk(z, tmpl) {
+    const ink = new Float32Array(z.g.length);
+    for (let i = 0; i < ink.length; i++) {
+      const t = Math.max(tmpl[i], 40), dark = (t - z.g[i]) / t;
+      const col = z.c[i] > 28 && z.g[i] < t * 0.97 ? Math.min(1, (z.c[i] - 20) / 60) : 0;
+      ink[i] = Math.max(0, Math.min(1, Math.max(dark * 1.8, col)));
+    }
+    return ink;
+  }
+  // Modello stampato: mediana delle righe, poi "allargato" di un paio di punti (il piu' scuro vicino),
+  // cosi' una riga stampata spostata di un soffio non sembra penna.
+  function medianRows(list, W, Hh) {
+    const n = list[0].length, med = new Float32Array(n), tmp = new Float32Array(list.length);
+    for (let i = 0; i < n; i++) { for (let k = 0; k < list.length; k++) tmp[k] = list[k][i]; tmp.sort(); med[i] = tmp[tmp.length >> 1]; }
+    const r = 2, out = new Float32Array(n);
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+      let m = 255;
+      for (let yy = Math.max(0, y - r); yy <= Math.min(Hh - 1, y + r); yy++) for (let xx = Math.max(0, x - r); xx <= Math.min(W - 1, x + r); xx++) if (med[yy * W + xx] < m) m = med[yy * W + xx];
+      out[y * W + x] = m;
+    }
+    return out;
+  }
+  // Pezzi di inchiostro collegati (8 vicini), uniti in cifre quando si sovrappongono in orizzontale.
+  function digitBlobs(ink, W, Hh) {
+    const on = new Uint8Array(W * Hh), lab = new Int32Array(W * Hh).fill(-1), comps = [];
+    for (let i = 0; i < on.length; i++) on[i] = ink[i] > 0.28 ? 1 : 0;
+    const stack = [];
+    for (let s = 0; s < on.length; s++) {
+      if (!on[s] || lab[s] >= 0) continue;
+      const id = comps.length, cp = { x0: W, x1: 0, y0: Hh, y1: 0, area: 0, mass: 0, px: [] };
+      lab[s] = id; stack.push(s);
+      while (stack.length) {
+        const q = stack.pop(), x = q % W, y = (q / W) | 0;
+        cp.area++; cp.mass += ink[q]; cp.px.push(q);
+        if (x < cp.x0) cp.x0 = x; if (x > cp.x1) cp.x1 = x; if (y < cp.y0) cp.y0 = y; if (y > cp.y1) cp.y1 = y;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue;
+          const r = yy * W + xx; if (on[r] && lab[r] < 0) { lab[r] = id; stack.push(r); }
+        }
+      }
+      comps.push(cp);
+    }
+    // via puntini e righe orizzontali lunghe e basse (resti della riga stampata)
+    let keep = comps.filter(c => {
+      const w = c.x1 - c.x0 + 1, h = c.y1 - c.y0 + 1;
+      if (c.area < 0.06 * ZPX * ZPX) return false;
+      if (w > 2.8 * h || (h < 0.45 * ZPX && w > 2 * h)) return false; // nessuna cifra e' cosi' larga e bassa
+      return h >= 0.5 * ZPX || c.area >= 0.25 * ZPX * ZPX;
+    });
+    keep.sort((a, b) => a.x0 - b.x0);
+    const groups = [];
+    for (const c of keep) {
+      const g = groups.find(g => { const ov = Math.min(g.x1, c.x1) - Math.max(g.x0, c.x0) + 1; return ov > 0.4 * Math.min(g.x1 - g.x0 + 1, c.x1 - c.x0 + 1); });
+      if (g) { g.x0 = Math.min(g.x0, c.x0); g.x1 = Math.max(g.x1, c.x1); g.y0 = Math.min(g.y0, c.y0); g.y1 = Math.max(g.y1, c.y1); g.mass += c.mass; g.px.push(...c.px); }
+      else groups.push({ ...c, px: c.px.slice() });
+    }
+    const big = Math.max(0, ...groups.map(g => g.mass));
+    return groups.filter(g => g.mass >= big * 0.2).sort((a, b) => a.x0 - b.x0);
+  }
+  // Cifra -> 28x28 come MNIST: lato lungo 20 punti, centrata sul baricentro.
+  function toMnist(ink, W, g, x0, x1) {
+    const w = x1 - x0 + 1, h = g.y1 - g.y0 + 1, s = 20 / Math.max(w, h), nw = Math.max(1, Math.round(w * s)), nh = Math.max(1, Math.round(h * s));
+    const mask = new Float32Array(w * h);
+    for (const q of g.px) { const x = q % W, y = (q / W) | 0; if (x >= x0 && x <= x1) mask[(y - g.y0) * w + x - x0] = ink[q]; }
+    const small = new Float32Array(nw * nh);
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
+      // media dei punti coperti (riduzione) o bilineare (ingrandimento)
+      const sx0 = x / s, sx1 = (x + 1) / s, sy0 = y / s, sy1 = (y + 1) / s;
+      let v = 0, n = 0;
+      for (let yy = Math.floor(sy0); yy < Math.max(Math.floor(sy0) + 1, Math.ceil(sy1)); yy++) for (let xx = Math.floor(sx0); xx < Math.max(Math.floor(sx0) + 1, Math.ceil(sx1)); xx++) {
+        if (xx < w && yy < h) { v += mask[yy * w + xx]; n++; }
+      }
+      small[y * nw + x] = n ? v / n : 0;
+    }
+    let tot = 0, cx = 0, cy = 0, mx = 0;
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) { const v = small[y * nw + x]; tot += v; cx += v * x; cy += v * y; if (v > mx) mx = v; }
+    const out = new Float32Array(784); if (!tot) return out;
+    const ox = Math.min(28 - nw, Math.max(0, Math.round(14 - cx / tot))), oy = Math.min(28 - nh, Math.max(0, Math.round(14 - cy / tot)));
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) out[(oy + y) * 28 + ox + x] = Math.min(1, small[y * nw + x] / mx);
+    return out;
+  }
+  function readNumber(ink, W, groups) {
+    if (!groups.length) return null;
+    if (groups.length > 2) groups = groups.sort((a, b) => b.mass - a.mass).slice(0, 2).sort((a, b) => a.x0 - b.x0);
+    const parts = [];
+    for (const g of groups) {
+      const w = g.x1 - g.x0 + 1, h = g.y1 - g.y0 + 1;
+      if (groups.length === 1 && w > h * 1.25) {
+        // due cifre attaccate (10, 11...): taglio dove c'e' meno inchiostro nella parte centrale
+        const col = new Float32Array(w); for (const q of g.px) col[(q % W) - g.x0] += ink[q];
+        let cut = -1, best = Infinity;
+        for (let x = Math.round(w * 0.3); x <= Math.round(w * 0.7); x++) if (col[x] < best) { best = col[x]; cut = x; }
+        parts.push([g, g.x0, g.x0 + cut - 1], [g, g.x0 + cut + 1, g.x1]);
+      } else parts.push([g, g.x0, g.x1]);
+    }
+    let value = 0, conf = 1;
+    const digits = [];
+    for (const [g, x0, x1] of parts) {
+      const p = classify(toMnist(ink, W, g, x0, x1)); if (!p) return null;
+      let d = 0; for (let i = 1; i < 10; i++) if (p[i] > p[d]) d = i;
+      value = value * 10 + d; conf = Math.min(conf, p[d]); digits.push(d);
+    }
+    return { value, conf, digits };
+  }
+  // Riga del bonus (piu' scrittura delle altre accanto alla stella) e risultato scritto.
+  function readBonus(im, H, L, shifts) {
+    const Z = scoreZones(L); if (!Z) return null;
+    const bb = { x: Z.zones[0].x - 0.5, y: Z.zones[0].y - 0.5 + Math.min(...shifts.map(s => s.dy)), w: Z.zones[1].x + Z.zones[1].w - Z.zones[0].x + 1, h: Z.rowY[Z.rowY.length - 1] + Z.zones[0].h + 1 + Math.max(...shifts.map(s => s.dy)) - Math.min(...shifts.map(s => s.dy)) };
+    const src = fullRes(im, H, bb, true);
+    const samples = Z.zones.map(z => Z.rowY.map((dy, ri) => sampleZone(src, z, dy, shifts[ri])));
+    const tmpl = samples.map(side => medianRows(side.map(s => s.g), side[0].W, side[0].H));
+    const inks = samples.map((side, k) => side.map(s => zoneInk(s, tmpl[k])));
+    // quanto inchiostro c'e' in ogni riga (le due zone insieme), contando solo i punti decisi
+    const blobs = inks.map((side, k) => side.map((ink, ri) => digitBlobs(ink, samples[k][ri].W, samples[k][ri].H)));
+    const amount = Z.rowY.map((_, ri) => blobs.reduce((sum, side, k) => sum + side[ri].reduce((m, g) => m + g.mass, 0) / inks[k][ri].length, 0));
+   
+    const ranked = amount.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+    const row = ranked[0][0] > 0.01 && ranked[0][0] > Math.max(ranked[1][0], 0.003) * 2.5 ? ranked[0][1] : -1;
+    if (row < 0) return { row, score: [null, null], conf: [0, 0], amount };
+    const nums = [0, 1].map(k => readNumber(inks[k][row], samples[k][row].W, blobs[k][row]));
+    return { row, score: nums.map(n => n && n.conf >= 0.6 && n.value <= 30 ? n.value : null), conf: nums.map(n => n ? n.conf : 0), amount };
   }
 
   /* ---------- Foto con i segni letti, per il controllo sul telefono ---------- */
@@ -372,10 +630,18 @@
       unsure: r ? r.picks.map((p, i) => p.pick && p.why === 'ok' ? -1 : i).filter(i => i >= 0) : [],
       doubles: r ? r.picks.map((p, i) => p.why === 'doppia' ? i : -1).filter(i => i >= 0) : [],
       bonus: r ? r.bonus : -1,
-      corners: t.marks.map(m => ({ x: m.x / t.scale, y: m.y / t.scale })),
-      debug: r && r.picks.map((p, i) => ({ v: p.v.map(x => +x.toFixed(3)), sc: [r.rows[i].score.col, r.rows[i].score.dark, r.rows[i].score.mean].map(x => +x.toFixed(3)).join('/'), ink: r.rows[i].ink.map(x => [x.col, x.dark, x.mean].map(y => +y.toFixed(2)).join(',')).join(' | '), fit: +r.rows[i].fit.toFixed(2) }))
+      score: r ? r.score : [null, null], scoreConf: r ? r.scoreConf.map(c => +c.toFixed(2)) : [0, 0],
+      corners: t.marks.map(m => ({ x: m.x / t.scale, y: m.y / t.scale }))
     };
   }
+
+  function layoutsFor(round) {
+    return ['portrait', 'landscape'].flatMap(orientation => [1, 2, 4, 8].map(pp => measure(round, pp, orientation))
+      .concat([1, 2, 4, 8].map(pp => measure(round, pp, orientation, 1))))
+      .filter(L => L.rows.length === round.fixtures.length && L.marks.length === 4);
+  }
+  // Prepara in anticipo misure delle schedine e rete delle cifre, cosi' la prima foto e' veloce quanto le altre.
+  function warm(round) { try { layoutsFor(round); digitNet(); } catch (e) { console.warn(e); } }
 
   /* Legge tutte le schedine nella foto.
      Restituisce { tickets:[{ number, code, picks, bonus, unsure, doubles, corners }], preview, ms }. */
@@ -383,9 +649,7 @@
     const t0 = performance.now();
     const im = loadPixels(img, opts.maxSide || 1600);
     const t1 = performance.now();
-    const list = ['portrait', 'landscape'].flatMap(orientation => [1, 2, 4, 8].map(pp => measure(round, pp, orientation))
-      .concat([1, 2, 4, 8].map(pp => measure(round, pp, orientation, 1))))
-      .filter(L => L.rows.length === round.fixtures.length && L.marks.length === 4);
+    const list = layoutsFor(round);
     const detectionLayouts = [...new Map(list.map(L => [L.scale.toFixed(4), L])).values()];
     const { tickets, blobs } = findTickets(im, detectionLayouts);
     const t2 = performance.now();
@@ -427,5 +691,5 @@
     return { ...t, preview: res.canvas.toDataURL('image/jpeg', 0.72), quality: 'ok' };
   }
 
-  window.TBOmr = { read, scan, measure, get last() { return last; } };
+  window.TBOmr = { read, scan, measure, warm, get last() { return last; } };
 })();

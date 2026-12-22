@@ -78,7 +78,7 @@
     .seg button{min-height:48px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font:17px var(--mono);border-radius:3px;cursor:pointer}
     .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
     .seg .star{font-size:20px;color:var(--subtle)}.seg .star[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
-    .ph-bonus{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--muted)}.ph-bonus input{width:58px;height:48px;text-align:center;font:20px var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--accent);border-radius:3px}
+    .ph-bonus input.ph-check{border-color:var(--amber);box-shadow:0 0 0 2px var(--accent-soft)}.ph-bonus{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--muted)}.ph-bonus input{width:58px;height:48px;text-align:center;font:20px var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--accent);border-radius:3px}
     .ph-bar{position:fixed;left:0;right:0;bottom:0;background:rgba(25,26,24,.97);border-top:1px solid var(--line-strong);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:30}
     .ph-bar-inner{max-width:532px;margin:0 auto;display:flex;gap:10px;align-items:center}.ph-bar-inner .btn{flex:1;min-height:54px;font-size:16px}.ph-bar small{display:block;font:12px var(--mono);color:var(--muted);max-width:120px}
     .ph-done{text-align:center;padding:30px 16px}.ph-done .big{font-size:52px;line-height:1;color:var(--green);margin-bottom:10px}
@@ -89,6 +89,7 @@
   <script src="qrcodegen.js"></script>
   <script src="jsQR.js"></script>
   <script src="app.js"></script>
+  <script src="cifre-rete.js"></script>
   <script src="omr.js"></script>
   <script>
   (function () {
@@ -433,7 +434,7 @@
             <button class="btn ph-big" style="margin-top:14px" type="button" id="photoBtn">📷 Rifai la foto</button>`
           : `<button class="btn btn-primary ph-big" type="button" id="photoBtn">📷 Fotografa la schedina</button><button class="link-btn" style="margin-top:14px" type="button" id="noPhoto">Inserisci senza foto</button>`}
           <div class="form-msg" id="photoMsg" role="status"></div></div>`;
-        const rows = draft ? round.fixtures.map((f, i) => `<div class="ph-row${draft.unsure && draft.unsure.includes(i) ? ' ph-unsure' : ''}"><div class="ph-match"><span><small>${pad(i + 1, 2)} · ${esc(f.league)}</small>${esc(f.home)} – ${esc(f.away)}</span></div><div class="seg" role="group" aria-label="Pronostico partita ${i + 1}">${['1', 'X', '2'].map(x => `<button type="button" data-p="${i}" data-v="${x}" aria-pressed="${draft.picks[i] === x}">${x}</button>`).join('')}<button type="button" class="star" data-star="${i}" aria-pressed="${draft.bonus === i}" aria-label="Partita bonus">${draft.bonus === i ? '★' : '☆'}</button></div>${draft.bonus === i ? `<div class="ph-bonus">Risultato esatto <input type="number" inputmode="numeric" min="0" max="30" data-s="0" value="${draft.score[0] ?? ''}" aria-label="Gol ${esc(f.home)}"> : <input type="number" inputmode="numeric" min="0" max="30" data-s="1" value="${draft.score[1] ?? ''}" aria-label="Gol ${esc(f.away)}"></div>` : ''}</div>`).join('') : '';
+        const rows = draft ? round.fixtures.map((f, i) => `<div class="ph-row${draft.unsure && draft.unsure.includes(i) ? ' ph-unsure' : ''}"><div class="ph-match"><span><small>${pad(i + 1, 2)} · ${esc(f.league)}</small>${esc(f.home)} – ${esc(f.away)}</span></div><div class="seg" role="group" aria-label="Pronostico partita ${i + 1}">${['1', 'X', '2'].map(x => `<button type="button" data-p="${i}" data-v="${x}" aria-pressed="${draft.picks[i] === x}">${x}</button>`).join('')}<button type="button" class="star" data-star="${i}" aria-pressed="${draft.bonus === i}" aria-label="Partita bonus">${draft.bonus === i ? '★' : '☆'}</button></div>${draft.bonus === i ? `<div class="ph-bonus">Risultato esatto <input type="number" inputmode="numeric" min="0" max="30" data-s="0" value="${draft.score[0] ?? ''}"${draft.scoreCheck && draft.scoreCheck[0] ? ' class="ph-check"' : ''} aria-label="Gol ${esc(f.home)}"> : <input type="number" inputmode="numeric" min="0" max="30" data-s="1" value="${draft.score[1] ?? ''}"${draft.scoreCheck && draft.scoreCheck[1] ? ' class="ph-check"' : ''} aria-label="Gol ${esc(f.away)}"></div>` : ''}</div>`).join('') : '';
         app.innerHTML = header() + `<p style="margin:0 0 12px;color:var(--muted);font-size:13px">Giornata ${round.number} · ${esc(TB.capital(TB.longDate(round.date)))}</p>` + photoCard +
           (draft ? `<div class="ph-card"><h2>Pronostici</h2><p>Tocca 1, X o 2 come sulla schedina. La stella ☆ indica la partita bonus.</p>${rows}</div>` : '') +
           `<div class="ph-bar" id="phBar"><div class="ph-bar-inner"><small></small><button class="btn btn-primary" type="button" id="sendBtn">Invia al banco</button></div></div>`;
@@ -450,8 +451,8 @@
         $('#phNewId')?.addEventListener('change', () => { if (state.participants.some(p => p.id === draft.id)) { draft.newPlayer = false; render(); } });
         $('#phName')?.addEventListener('input', e => { draft.name = e.target.value; updateBar(); });
         $$('[data-p]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.p); draft.picks[i] = b.dataset.v; $$(`[data-p="${i}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); if (draft.unsure) { draft.unsure = draft.unsure.filter(k => k !== i); b.closest('.ph-row').classList.remove('ph-unsure'); } updateBar(); }));
-        $$('[data-star]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.star); if (draft.bonus !== i) { draft.bonus = i; draft.score = [null, null]; } const y = scrollY; render(); scrollTo(0, y); $('[data-s="0"]')?.focus(); }));
-        $$('[data-s]').forEach(inp => inp.addEventListener('input', () => { const v = Number.parseInt(inp.value, 10); draft.score[Number(inp.dataset.s)] = Number.isInteger(v) && v >= 0 && v <= 30 ? v : null; updateBar(); }));
+        $$('[data-star]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.star); if (draft.bonus !== i) { draft.bonus = i; draft.score = [null, null]; draft.scoreCheck = null; } const y = scrollY; render(); scrollTo(0, y); $('[data-s="0"]')?.focus(); }));
+        $$('[data-s]').forEach(inp => inp.addEventListener('input', () => { const k = Number(inp.dataset.s), v = Number.parseInt(inp.value, 10); draft.score[k] = Number.isInteger(v) && v >= 0 && v <= 30 ? v : null; if (draft.scoreCheck) draft.scoreCheck[k] = false; inp.classList.remove('ph-check'); updateBar(); }));
         $('#sendBtn').addEventListener('click', send);
       }
 
@@ -504,7 +505,12 @@
         draft = newDraft();
         draft.picks = t.picks.map(p => p || '');
         draft.unsure = t.unsure; draft.fromPhoto = true;
-        if (t.bonus >= 0) draft.bonus = t.bonus;
+        if (t.bonus >= 0) {
+          draft.bonus = t.bonus;
+          // risultato letto dalla foto: le cifre poco sicure restano evidenziate da controllare
+          draft.score = (t.score || [null, null]).slice();
+          draft.scoreCheck = draft.score.map((v, k) => v !== null && (t.scoreConf || [])[k] < 0.85);
+        }
         photo = item.photo; preview = item.preview;
         if (code && code.roundId === round.id) { draft.codeRead = true; draft.id = code.number; }
         render(); scrollTo(0, 0);
@@ -516,7 +522,8 @@
         const got = t.picks.filter(Boolean).length;
         parts.push(got ? `Letti ${got} segni su ${t.picks.length}.` : 'Non vedo segni: inseriscili qui sotto.');
         if (t.unsure.length) parts.push(`Controlla le righe evidenziate${t.doubles.length ? ' (alcune hanno più segni)' : ''}.`);
-        parts.push(t.bonus >= 0 ? 'Bonus trovato: scrivi il risultato.' : 'Scegli la partita bonus.');
+        const sc = draft.score, readBoth = t.bonus >= 0 && sc[0] !== null && sc[1] !== null;
+        parts.push(t.bonus < 0 ? 'Scegli la partita bonus.' : readBoth ? `Bonus: letto ${sc[0]}:${sc[1]}${draft.scoreCheck.some(Boolean) ? ', controlla il numero evidenziato' : ''}.` : sc[0] !== null || sc[1] !== null ? 'Bonus trovato: completa il risultato.' : 'Bonus trovato: scrivi il risultato.');
         el.textContent = parts.join(' ');
         el.className = 'form-msg ' + (got === t.picks.length && !t.unsure.length && code ? 'ok' : 'warn');
         return true;
@@ -617,6 +624,7 @@
           if (!TB.session) await TB.loadSession();
           state = await TB.loadState();
           round = openRoundWithFixtures();
+          if (round && window.TBOmr) setTimeout(() => TBOmr.warm(round), 300);
           if (!silent) render();
         } catch (e) {
           app.innerHTML = header() + `<div class="ph-card"><h2>Collegamento non riuscito</h2><p>${esc(e.message || 'Toto Bar non risponde.')} Controlla di essere sulla stessa rete Wi-Fi del PC e riapri il QR dalla Classifica.</p><button class="btn btn-primary ph-big" type="button" id="retry">Riprova</button></div>`;

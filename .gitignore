@@ -16,3 +16,4 @@ dist/TotoBar-preview-package/
 !test-campioni/*.png
 !test-campioni/*.txt
 !dev/foto-prova/*.jpg
+dev/cifre/mnist/
