@@ -51,7 +51,7 @@ jobs:
           Get-ChildItem pacchetto\TotoBar | Format-Table Name, Length
       - uses: actions/upload-artifact@v4
         with:
-          name: TotoBar-${{ github.ref_name }}
+          name: TotoBar-build-${{ github.run_number }}
           path: pacchetto/TotoBar
       - name: Pubblica release stabile
         if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.pubblica)
